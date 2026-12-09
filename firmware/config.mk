@@ -1,0 +1,6 @@
+ARCH=rv32i
+OPTIMIZE=-O3
+ABI=ilp32
+RAM_SIZE=     8192
+DEVICES=
+BOARD=testbench
