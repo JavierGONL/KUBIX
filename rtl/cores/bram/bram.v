@@ -3,9 +3,6 @@
 module bram #(
    parameter ADDR_WIDTH = 10,
    parameter WORDS      = (1 << ADDR_WIDTH),
-   // If not empty, preload the memory with a $readmemh-compatible file
-   // (one or more 32-bit hexadecimal words per line).
-   parameter INIT_FILE  = ""
 )(
    input                       clk,
    input      [3:0]            wen,
@@ -17,12 +14,6 @@ module bram #(
    // 32-bit word memory: this lets $readmemh load the firmware image
    // directly (the image is a list of 32-bit words).
    reg [31:0] MEM [0:WORDS-1];
-
-   initial begin
-      if (INIT_FILE != "") begin
-         $readmemh(INIT_FILE, MEM);
-      end
-   end
 
    always @(posedge clk) begin
       if (wen[0]) MEM[addr][ 7:0] <= wdata[ 7:0];

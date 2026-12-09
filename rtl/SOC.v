@@ -1,13 +1,12 @@
 `timescale 1ns / 1ps
 module SOC #(
     parameter UART_CLK_FREQ = 27000000,
-    parameter UART_BAUD     = 57600,
+    parameter UART_BAUD     = 57600
     // Fichero que se precarga en la RAM al configurar la FPGA.
     // Ruta relativa al directorio desde el que se ejecuta yosys (rtl/).
-    parameter INIT_FILE     = "../firmware/firmware.hex"
 ) (
-    input             clk,       // system clock
-    input             resetn,    // reset button
+    input             clk,
+    input             resetn,
     // LEDS
     output wire       LEDS,
     // UART
@@ -79,7 +78,7 @@ module SOC #(
   );
 
   FemtoRV32 #(
-      .RESET_ADDR(32'h0000_0000)
+      .RESET_ADDR(FLASH_RESET_ADDR)
   ) CPU (
       .clk(clk),
       .reset(cpu_resetn),
@@ -94,24 +93,21 @@ module SOC #(
   );
 
   wire [31:0] RAM_rdata;
-  wire [14:0] ram_word_address = mem_addr[12:2];
+  wire [14:0] ram_word_address = mem_addr[16:2];
   wire        wr = |mem_wmask;
   wire        rd = mem_rstrb;
 
-// `ifdef ICE_BREAKER
-//   ice40up5k_spram #(
-//       .INIT_FILE(INIT_FILE)
-//   ) RAM (
-//       .clk  (clk),
-//       .wen  ({4{cs[0]}} & mem_wmask),
-//       .addr (ram_word_address),
-//       .wdata(mem_wdata),
-//       .rdata(RAM_rdata)
-//   );
-// `else
+`ifdef ICE_BREAKER
+  ice40up5k_spram RAM (
+      .clk  (clk),
+      .wen  ({4{cs[0]}} & mem_wmask),
+      .addr (ram_word_address),
+      .wdata(mem_wdata),
+      .rdata(RAM_rdata)
+  );
+`else
   bram #(
       .ADDR_WIDTH(11),
-      .INIT_FILE(INIT_FILE)
   ) RAM (
       .clk  (clk),
       .wen  ({4{cs[0]}} & mem_wmask),
@@ -119,7 +115,7 @@ module SOC #(
       .wdata(mem_wdata),
       .rdata(RAM_rdata)
   );
-// `endif
+`endif
 
 
   wire [31:0] uart_dout;
@@ -145,28 +141,27 @@ module SOC #(
       .ledout(LEDS)
   );
 
-  // hub75 #(
-  //     .COLOR_BITS(4)
-  // ) hub75_display (
-  //     .clk(clk),
-  //     .rst(!cpu_resetn),
-  //     .sel_hub75(cs[8]),
-  //     .wstrb(wr),
-  //     .wdata(mem_wdata),
-  //     .r0(RGB0[0]),
-  //     .g0(RGB0[1]),
-  //     .b0(RGB0[2]),
-  //     .r1(RGB1[0]),
-  //     .g1(RGB1[1]),
-  //     .b1(RGB1[2]),
-  //     .addr(ROW),
-  //     .clk_out(LP_CLK),
-  //     .latch(LATCH),
-  //     .oe(NOE)
-  // );
+  hub75 #(
+      .COLOR_BITS(4)
+  ) hub75_display (
+      .clk(clk),
+      .rst(!cpu_resetn),
+      .sel_hub75(cs[8]),
+      .wstrb(wr),
+      .wdata(mem_wdata),
+      .r0(RGB0[0]),
+      .g0(RGB0[1]),
+      .b0(RGB0[2]),
+      .r1(RGB1[0]),
+      .g1(RGB1[1]),
+      .b1(RGB1[2]),
+      .addr(ROW),
+      .clk_out(LP_CLK),
+      .latch(LATCH),
+      .oe(NOE)
+  );
 
   // ============== Decodificador de direcciones ==============
-  // Sólo UART, HUB75 y RAM (la flash se decodifica aparte por flash_sel).
   always @* begin
     if (flash_sel) cs = 10'b0000000000;
     else

@@ -32,7 +32,7 @@ module MappedSPIFlash(
    // since least significant bytes are read first, we need to swizzle...
    assign rdata = {rcv_data[7:0],rcv_data[15:8],rcv_data[23:16],rcv_data[31:24]};
    
-   always @(negedge clk) begin
+   always @(posedge clk) begin
       if(rstrb) begin
          CS_N <= 1'b0;
          cmd_addr <= {8'h03, 2'b00,word_address[19:0], 2'b00};
