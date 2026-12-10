@@ -52,6 +52,14 @@ NES_DIR = cores/nes
 NES_OBJS += nes_bit_counter.v nes_driver.v nes_fsm.v nes_notify.v nes_shift_reg.v nes_timer.v perip_nes.v poll_timer.v
 COMM_OBJS += $(addprefix $(NES_DIR)/,$(NES_OBJS))
 
+PS2_DIR = cores/ps2
+PS2_OBJS  = perip_ps2.v
+PS2_OBJS += PS2_flujo_verilog/PS2_FLUJO.v PS2_flujo_verilog/controlPS2_FLUJO.v PS2_flujo_verilog/datapathPS2_FLUJO.v
+PS2_OBJS += Recepcion_verilog/RX_PS2.v Recepcion_verilog/controlRX_PS2.v Recepcion_verilog/datapathRX_PS2.v
+PS2_OBJS += Recepcion_verilog/TIMEOUT_PS2.v Recepcion_verilog/controlTIMEOUT_PS2.v Recepcion_verilog/datapathTIMEOUT_PS2.v
+PS2_OBJS += IdentificarTrama_verilog/ID_trama.v
+COMM_OBJS += $(addprefix $(PS2_DIR)/,$(PS2_OBJS))
+
 OBJS += $(COMM_OBJS)
 
 FLASH_OBJS  = $(COMM_OBJS)

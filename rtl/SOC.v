@@ -30,7 +30,11 @@ module SOC #(
     // NES
     output       nes_latch,
     output       nes_clock,
-    input        nes_data
+    input        nes_data,
+
+    // PS2 keyboard
+    input        ps2_clk,
+    input        ps2_dat
 
 );
 
@@ -42,6 +46,11 @@ module SOC #(
   reg  [ 9:0] cs;
   wire [31:0] nes_dout;
   wire nes_interrupt_request;
+  wire [31:0] ps2_dout;
+  wire ps2_interrupt_request;
+
+  // IRQ del CPU: OR de las fuentes de interrupción
+  wire cpu_interrupt_request = nes_interrupt_request | ps2_interrupt_request;
 
   // ============== Power-on reset ==============
   // Keep the CPU and peripherals in reset for a few cycles after the FPGA is
@@ -98,7 +107,7 @@ module SOC #(
       .mem_wmask(mem_wmask),
       .mem_rbusy(flash_rbusy),
       .mem_wbusy(1'b0),
-      .interrupt_request(nes_interrupt_request)
+      .interrupt_request(cpu_interrupt_request)
   );
 
   peripheral_nes #(
@@ -116,6 +125,20 @@ module SOC #(
       .nes_clock(nes_clock),
       .nes_data(nes_data),
       .interrupt_request(nes_interrupt_request)
+    );
+
+  peripheral_ps2 ps2_0 (
+      .clk(clk),
+      .reset(!cpu_resetn),
+      .d_in(mem_wdata[15:0]),
+      .cs(cs[4]),
+      .addr(mem_addr[4:0]),
+      .rd(rd),
+      .wr(wr),
+      .d_out(ps2_dout),
+      .data_ps2(ps2_dat),
+      .clk_ps2(ps2_clk),
+      .interrupt_request(ps2_interrupt_request)
     );
 
   wire [31:0] RAM_rdata;
@@ -193,6 +216,7 @@ module SOC #(
       case (mem_addr[31:16])
         16'h0040: cs = 10'b0000100000; // UART
         16'h0047: cs = 10'b0100000000; // HUB75
+        16'h0048: cs = 10'b0000010000; // PS2
         16'h0049: cs=  10'b1000000000; // NES
         default:  cs = 10'b0000000001; // RAM
       endcase
@@ -203,6 +227,7 @@ module SOC #(
   if (flash_sel) mem_rdata = flash_rdata;
   else case (cs)
       10'b0000100000: mem_rdata = uart_dout;
+      10'b0000010000: mem_rdata = ps2_dout;
       10'b1000000000: mem_rdata = nes_dout;
       default:       mem_rdata = RAM_rdata;
     endcase

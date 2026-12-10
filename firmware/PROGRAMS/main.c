@@ -42,11 +42,12 @@ static volatile uint8_t q_tail = 0;
 static const uint8_t bit_to_key[BTN_COUNT] = {
     BTN_A, BTN_B, 0, BTN_START, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT};
 
-void __attribute__((interrupt)) isr(void) {
-  static uint8_t prev = 0;
-  uint8_t p = (uint8_t)(*(volatile uint32_t *)(NES_BASE + 0x10) & 0xFF);
-  uint8_t rising = p & ~prev;
-  prev = p;
+// Detecta flancos de subida en un estado de botones de 8 bits (orden
+// A,B,Select,Start,Up,Down,Left,Right, compartido por NES y PS2) y encola
+// las teclas recien presionadas.
+static void enqueue_rising(uint8_t cur, uint8_t *prev) {
+  uint8_t rising = cur & ~*prev;
+  *prev = cur;
 
   for (int i = 0; i < BTN_COUNT; i++) {
     if ((rising & (1u << i)) && bit_to_key[i]) {
@@ -57,6 +58,17 @@ void __attribute__((interrupt)) isr(void) {
       }
     }
   }
+}
+
+void __attribute__((interrupt)) isr(void) {
+  static uint8_t prev_nes = 0;
+  static uint8_t prev_ps2 = 0;
+
+  uint8_t nes = (uint8_t)(*(volatile uint32_t *)NES_DATA & 0xFF);
+  enqueue_rising(nes, &prev_nes);
+
+  uint8_t ps2 = (uint8_t)(*(volatile uint32_t *)PS2_DATA & 0xFF);
+  enqueue_rising(ps2, &prev_ps2);
 }
 
 static int key_pop(void) {

@@ -37,3 +37,7 @@ set_io  RGB1[2] 46
 set_io nes_latch  27
 set_io nes_clock  26
 set_io -pullup yes nes_data 25
+
+# PS2 keyboard (PMOD2) - lineas open-collector, requieren pull-up
+set_io -pullup yes ps2_clk 18
+set_io -pullup yes ps2_dat 19
