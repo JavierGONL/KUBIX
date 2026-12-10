@@ -1,13 +1,15 @@
 #include "assets.c"
 #include "assets.h"
+#include "menu_assets.h"
 #include "games/pong.c"
 #include "games/pong.h"
 #include "games/roadFigthers.c"
 #include "games/roadFigthers.h"
-#include "tetris_assets.h"
-#include "menu_assets.h"
+#include "games/snake.c"
+#include "games/snake.h"
 #include "games/tetris.c"
 #include "include/hub75.h"
+#include "tetris_assets.h"
 #include <stdint.h>
 
 #define GAMES_COUNT 6
@@ -20,11 +22,12 @@ int bg_menu = 0;
 static uint8_t game_inited = 0;
 
 static const GameOps games[GAMES_COUNT] = {
-    [ROADF] = {roadF_init, roadF_input, 0, roadF_render, roadF_mode_menu, 0,
-    0}, [TETRIS] = {tetris_init, tetris_input, tetris_tick, tetris_render,
-                 tetris_mode_menu, tetris_pause, tetris_game_over},
+    [ROADF] = {roadF_init, roadF_input, 0, roadF_render, roadF_mode_menu, 0, 0},
+    [TETRIS] = {tetris_init, tetris_input, tetris_tick, tetris_render,
+                tetris_mode_menu, tetris_pause, tetris_game_over},
     [BREAKOUT] = {0, 0, 0, 0, 0, 0, 0},
-    [SNAKE] = {0, 0, 0, 0, 0, 0, 0},
+    [SNAKE] = {snake_init, snake_input, snake_tick, snake_render,
+               snake_mode_menu, snake_pause, snake_over},
     [SPACE_INVADERS] = {0, 0, 0, 0, 0, 0, 0},
     [PONG] = {pong_init, pong_input, pong_tick, pong_render, pong_mode_menu,
               pong_pause, pong_game_over},
@@ -81,10 +84,14 @@ static int key_pop(void) {
 
 static const uint16_t *menu_asset_for(int index) {
   switch (index) {
-  case TETRIS: return MenuTetris;
-  case ROADF: return MenuRoadFighter;
-  case PONG: return PongPlaying;
-  default: return underCostruction;
+  case TETRIS:
+    return MenuTetris;
+  case ROADF:
+    return MenuRoadFighter;
+  case PONG:
+    return PongPlaying;
+  default:
+    return underCostruction;
   }
 }
 
@@ -196,8 +203,7 @@ static void handle_key(int key) {
     break;
 
   case GAME:
-    if (gameIndex >= 0 && gameIndex < GAMES_COUNT && games[gameIndex].input)
-    {
+    if (gameIndex >= 0 && gameIndex < GAMES_COUNT && games[gameIndex].input) {
       int res = games[gameIndex].input(key);
       dirty = 1;
       apply_game_status(res);
@@ -276,7 +282,12 @@ void render(void) {
   case MODE_SELECTOR: {
     const int pong_row_y[NUM_MODES] = {32, 41, 50};
     const int artwork_row_y[NUM_MODES] = {27, 36, 44};
-    const int *row_y = gameIndex == PONG ? pong_row_y : artwork_row_y;
+    /* Pong, Snake y Space Invaders tienen sus opciones en las filas 32, 41
+     * y 50 */
+    const int *row_y =
+        (gameIndex == PONG || gameIndex == SNAKE || gameIndex == SPACE_INVADERS)
+            ? pong_row_y
+            : artwork_row_y;
     static int8_t old_arrow_y = 32;
 
     if (bg_menu == 0) {
@@ -296,8 +307,7 @@ void render(void) {
   }
 
   case GAME:
-    if (gameIndex >= 0 && gameIndex < GAMES_COUNT && games[gameIndex].render)
-    {
+    if (gameIndex >= 0 && gameIndex < GAMES_COUNT && games[gameIndex].render) {
       games[gameIndex].render();
     }
     break;
