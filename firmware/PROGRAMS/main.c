@@ -45,20 +45,38 @@ static volatile uint8_t q_tail = 0;
 static const uint8_t bit_to_key[BTN_COUNT] = {
     BTN_A, BTN_B, 0, BTN_START, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT};
 
-// Detecta flancos de subida en un estado de botones de 8 bits (orden
-// A,B,Select,Start,Up,Down,Left,Right, compartido por NES y PS2) y encola
-// las teclas recien presionadas.
+// Encola una tecla si hay sitio en la cola (descarta si esta llena).
+static void key_push(uint8_t key) {
+  uint8_t next = (q_head + 1) & (QSIZE - 1);
+  if (next != q_tail) {
+    key_queue[q_head] = key;
+    q_head = next;
+  }
+}
+
+// Encola las teclas con flanco de subida (pulsacion nueva). Para el NES, cuyo
+// core solo avisa cuando el estado cambia.
 static void enqueue_rising(uint8_t cur, uint8_t *prev) {
   uint8_t rising = cur & ~*prev;
   *prev = cur;
 
   for (int i = 0; i < BTN_COUNT; i++) {
     if ((rising & (1u << i)) && bit_to_key[i]) {
-      uint8_t next = (q_head + 1) & (QSIZE - 1);
-      if (next != q_tail) {
-        key_queue[q_head] = bit_to_key[i];
-        q_head = next;
-      }
+      key_push(bit_to_key[i]);
+    }
+  }
+}
+
+// Encola todas las teclas presentes en cada aviso (no solo el flanco). Para el
+// PS/2: el core avisa al presionar y luego repite periodicamente (cada
+// REPEAT_CYCLES) mientras se mantiene pulsado -> auto-repeat por hardware. El
+// break llega con cur = 0, asi que no encola nada. REPEAT_CYCLES esta ajustado
+// para que un toque corto no alcance la 1a repeticion (toque = 1 input).
+static void enqueue_held(uint8_t cur, uint8_t *prev) {
+  *prev = cur;
+  for (int i = 0; i < BTN_COUNT; i++) {
+    if ((cur & (1u << i)) && bit_to_key[i]) {
+      key_push(bit_to_key[i]);
     }
   }
 }
@@ -71,7 +89,7 @@ void __attribute__((interrupt)) isr(void) {
   enqueue_rising(nes, &prev_nes);
 
   uint8_t ps2 = (uint8_t)(*(volatile uint32_t *)PS2_DATA & 0xFF);
-  enqueue_rising(ps2, &prev_ps2);
+  enqueue_held(ps2, &prev_ps2);
 }
 
 static int key_pop(void) {
