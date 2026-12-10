@@ -1,20 +1,41 @@
 # Audio I2S — firmware (KUBIX)
 
 Capa de software para el periférico `perip_i2s` (ver `rtl/cores/i2s/`).
+Driver y reproductor son del Equipo I (repo I2S), reutilizados aquí.
 
 ## Archivos
 
-| Archivo | Qué es |
-|---|---|
-| `i2s.h`, `i2s.c` | Driver de bajo nivel: registros del periférico (`i2s_config`, `i2s_start/stop`, `i2s_write`, `i2s_put`, `i2s_nivel`). |
-| `hal_sonido.h`, `hal_sonido.c` | Reproductor: mezcla hasta 4 voces y llena la FIFO. API `initSound` / `playSound` / `sonido_bucle` / `audio_servicio`. |
-| `sonidos.c` | Tabla de sonidos (`sonidos_tabla[]`): cada entrada es un nombre + puntero a muestras u8 + longitud. |
+| Archivo | Qué es | Origen |
+|---|---|---|
+| `i2s.h`, `i2s.c` | Driver de bajo nivel: registros del periférico (`i2s_config`, `i2s_start/stop`, `i2s_write`, `i2s_put`, `i2s_nivel`). | repo I2S (`i2s.h` con `I2S_BASE`/`FCIA_FPGA` adaptados a KUBIX) |
+| `hal_sonido.h`, `hal_sonido.c` | Reproductor: mezcla hasta 4 voces y llena la FIFO. API `initSound` / `playSound` / `sonido_bucle` / `audio_servicio`. | repo I2S (`DIV_SONIDO`/`SONIDO_FLASH` adaptados) |
+| `sonidos_vacio.c` | Tabla de sonidos **vacía** (`sonidos_cantidad = 0`). Es el estado por defecto: no hay sonidos cargados. | repo I2S (idéntico) |
 
 `SONIDO_FLASH = 0`: KUBIX no usa el controlador de flash del grupo D. La música
 grande vive en la SPI flash y se apunta por la **flash mapeada** en memoria
 (`SPI_FLASH_BASE 0x00800000 + offset`), que el mezclador lee como si fuera RAM.
 
-## Reproducir una canción
+## Agregar sonidos / canciones
+
+El reproductor busca los sonidos en la tabla `sonidos_tabla[]`. Por defecto esa
+tabla está vacía (`sonidos_vacio.c`). Para tener sonidos hay que **enlazar un
+`sonidos.c` propio en vez de `sonidos_vacio.c`**, con una entrada por sonido:
+
+```c
+#include "hal_sonido.h"
+
+/* Canción en la SPI flash, leída por la flash mapeada de KUBIX:
+ * 0x00800000 (SPI_FLASH_BASE) + 0x100000 (offset de grabado) = 0x00900000. */
+#define CANCION_ADDR ((const uint8_t *)0x00900000u)
+#define CANCION_N    408576u          /* nº de muestras = bytes del .raw */
+
+const SonidoDato sonidos_tabla[] = {
+    { "cancion", CANCION_ADDR, CANCION_N },
+};
+const int sonidos_cantidad = 1;
+```
+
+Pasos para una canción:
 
 1. Convertir a crudo u8 mono a la Fs del I2S (31 250 Hz con DIV_SONIDO=27 a 27 MHz):
    ```bash
@@ -24,7 +45,8 @@ grande vive en la SPI flash y se apunta por la **flash mapeada** en memoria
    ```bash
    iceprog -o 0x100000 cancion.raw
    ```
-3. En `sonidos.c`, ajustar `CANCION_N` al número de muestras (= bytes del `.raw`).
+3. En el `sonidos.c` propio, poner `CANCION_N` = nº de bytes del `.raw`
+   (`ls -l cancion.raw`) y la dirección `0x00800000 + offset`.
 4. Desde el programa:
    ```c
    SoundID m = initSound("cancion");
@@ -35,8 +57,11 @@ grande vive en la SPI flash y se apunta por la **flash mapeada** en memoria
    }
    ```
 
-Un efecto corto va igual pero como arreglo `const uint8_t[]` enlazado en RAM,
-añadiendo su entrada a `sonidos_tabla[]`.
+Un efecto corto va igual, pero como arreglo `const uint8_t[]` enlazado en RAM
+(sin flash). La herramienta `tools/mksonidos.py` del repo I2S genera un
+`sonidos.c` con los arrays a partir de una carpeta de `.wav`.
+
+Varias canciones: cada una en su offset de flash y su entrada en la tabla.
 
 ## Parámetros (hal_sonido.h)
 
@@ -44,4 +69,5 @@ añadiendo su entrada a `sonidos_tabla[]`.
 - `SONIDO_VOCES = 4`, `SONIDO_NIVEL = 512` (≈32 ms de colchón en la FIFO).
 
 > Esta capa está lista pero ningún juego la usa todavía: la integración (qué
-> sonido suena en qué evento) se hace en cada juego llamando a la API de arriba.
+> sonido suena en qué evento) se hace en cada juego llamando a la API de arriba,
+> y enlazando un `sonidos.c` con la tabla en vez de `sonidos_vacio.c`.
