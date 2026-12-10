@@ -7,13 +7,24 @@ module PS2_FLUJO_TB;
   reg data_ps2 = 1'b1;
   reg clk_ps2 = 1'b1;
   wire [7:0] out_RX;
+  wire count_done;
 
   PS2_FLUJO uut(
     .clk(clk), .rst(rst), .data_ps2(data_ps2), .clk_ps2(clk_ps2),
-    .out_RX(out_RX)
+    .out_RX(out_RX), .count_done(count_done)
   );
 
-  always #5 clk = ~clk;
+  parameter PERIOD = 10;
+  parameter real DUTY_CYCLE = 0.5;
+  parameter OFFSET = 0;
+  initial begin
+    #OFFSET;
+    forever begin
+      clk = 0;
+      #(PERIOD * (1.0 - DUTY_CYCLE)) clk = 1;
+      #(PERIOD * DUTY_CYCLE);
+    end
+  end
 
   task enviar_bit;
     input bit_ps2;
@@ -51,7 +62,7 @@ module PS2_FLUJO_TB;
 
   task verificar;
     input [7:0] esperado;
-    input [8*40-1:0] caso;
+    input [8*52-1:0] caso;
     begin
       repeat (40) @(negedge clk);
       if (out_RX !== esperado)
@@ -59,40 +70,77 @@ module PS2_FLUJO_TB;
     end
   endtask
 
-  task verificar_alias;
+  // Tecla plana (sin E0): make = dato ; break = F0 dato.
+  task verificar_plano;
     input [7:0] dato;
     input [7:0] mascara;
     begin
       enviar_byte(dato);
-      verificar(mascara, "Scancode alternativo: make");
+      verificar(mascara, "Tecla plana: make");
       enviar_byte(8'hF0);
       enviar_byte(dato);
-      verificar(8'h00, "Scancode alternativo: break");
+      verificar(8'h00, "Tecla plana: break");
     end
   endtask
 
+  // Tecla extendida: make = E0 dato ; break = E0 F0 dato.
+  task verificar_ext;
+    input [7:0] dato;
+    input [7:0] mascara;
+    begin
+      enviar_byte(8'hE0);
+      enviar_byte(dato);
+      verificar(mascara, "Tecla extendida: make");
+      enviar_byte(8'hE0);
+      enviar_byte(8'hF0);
+      enviar_byte(dato);
+      verificar(8'h00, "Tecla extendida: break (E0 sobrevive a F0)");
+    end
+  endtask
+
+  // Monitor: DONE cuenta 30 ciclos, F0 se conserva y CLEAN limpia F0, E0, done_t.
+  wire F0 = uut.u_datapath.F0;
+  wire E0 = uut.u_datapath.E0;
   integer ciclos_done = 0;
-  wire F0 = uut.u_datapath.u_salida.F0;
   reg f0_aplicado;
+  reg vio_done;
 
   always @(posedge clk) begin
     if (rst) begin
       ciclos_done = 0;
       f0_aplicado = 1'b0;
-    end else if (uut.salida_start && uut.valid_i && !uut.load_i) begin
+      vio_done    = 1'b0;
+    end else if (uut.wr_out) begin
       f0_aplicado = F0;
     end else if (uut.count_done) begin
       if (F0 !== f0_aplicado)
         $fatal(1, "F0 debe conservarse durante DONE");
       ciclos_done = ciclos_done + 1;
-    end else if (uut.clear_done) begin
-      if (ciclos_done != 30)
+      vio_done    = 1'b1;
+    end else if (uut.clean) begin
+      if (vio_done && ciclos_done != 30)
         $fatal(1, "DONE: se esperaban 30 incrementos, hubo %0d", ciclos_done);
       ciclos_done = 0;
+      vio_done    = 1'b0;
       #1;
-      if (F0 !== 1'b0 || uut.u_datapath.done_t !== 5'd0 || uut.valid_i !== 1'b0)
-        $fatal(1, "Al finalizar DONE deben limpiarse F0, done_t e i");
+      if (F0 !== 1'b0 || E0 !== 1'b0 || uut.u_datapath.count_done_reg !== 5'd0)
+        $fatal(1, "CLEAN debe limpiar F0, E0 y done_t");
     end
+  end
+
+  // Comprueba desde los pines del top que la IRQ acompana al dato y
+  // que prefijos, errores y codigos desconocidos no generan avisos.
+  integer avisos = 0;
+  reg irq_anterior = 0;
+  reg [7:0] dato_irq;
+  always @(negedge clk) begin
+    if (count_done && !irq_anterior) begin
+      avisos = avisos + 1;
+      dato_irq = out_RX;
+    end
+    if (count_done && out_RX !== dato_irq)
+      $fatal(1, "out_RX cambio durante la IRQ");
+    irq_anterior = count_done;
   end
 
   initial begin
@@ -103,7 +151,7 @@ module PS2_FLUJO_TB;
     rst = 1'b0;
     verificar(8'h00, "Reset");
 
-    // Todos los botones y acumulacion de pulsaciones.
+    // Todos los botones (teclas principales) y acumulacion de pulsaciones.
     enviar_byte(8'h3B);
     verificar(8'h01, "Indice cero");
     enviar_byte(8'h42);
@@ -124,34 +172,63 @@ module PS2_FLUJO_TB;
     enviar_byte(8'h3B);
     verificar(8'hFF, "Codigo desconocido consume F0");
 
-    // Solo la paridad invalida descarta un byte.
+    // Una trama con ERROR limpia F0/E0 (flujo: Error = Si -> clean).
     enviar_byte(8'hF0);
-    enviar_trama(8'h42, 1'b0, 1'b1, 1'b1);
-    verificar(8'hFF, "Paridad invalida: B sigue presionado");
-    enviar_trama(8'h42, 1'b0, 1'b0, 1'b0);
-    verificar(8'hFD, "Paridad valida con parada en cero: B se suelta");
-    enviar_trama(8'h42, 1'b1, 1'b0, 1'b1);
-    verificar(8'hFF, "Paridad valida con inicio en uno: B se presiona");
-
+    enviar_trama(8'h42, 0, 1, 1);
+    repeat (2710) @(negedge clk);
+    verificar(8'hFF, "Paridad invalida");
+    enviar_byte(8'h42);
+    verificar(8'hFF, "El error consumio F0");
+    enviar_byte(8'hF0);
+    enviar_trama(8'h42, 0, 0, 0);
+    repeat (2710) @(negedge clk);
+    verificar(8'hFF, "Error en parada cambia el XOR");
+    enviar_byte(8'hF0);
+    enviar_byte(8'h42);
+    verificar(8'hFD, "Break valido");
+    enviar_trama(8'h42, 1, 0, 1);
+    verificar(8'hFD, "Error en inicio cambia el XOR");
     rst = 1'b1;
     repeat (4) @(negedge clk);
     rst = 1'b0;
     verificar(8'h00, "Reset con botones activos");
 
-    verificar_alias(8'h75, 8'h01);
-    verificar_alias(8'h06, 8'h02);
-    verificar_alias(8'h70, 8'h04);
-    verificar_alias(8'h72, 8'h10);
-    verificar_alias(8'h7A, 8'h20);
-    verificar_alias(8'h71, 8'h40);
-    verificar_alias(8'h74, 8'h80);
+    // Alias plano: F2 (0x06) -> B.
+    verificar_plano(8'h06, 8'h02);
 
-    $display("PASS: flujo completo PS/2 -> NES");
+    verificar_plano(8'h75, 8'h01);
+    verificar_plano(8'h70, 8'h04);
+    verificar_plano(8'h72, 8'h10);
+    verificar_plano(8'h7A, 8'h20);
+    verificar_plano(8'h71, 8'h40);
+    verificar_plano(8'h74, 8'h80);
+    verificar_ext(8'h5A, 8'h08);
+    enviar_byte(8'hE0);
+    enviar_byte(8'h74);
+    verificar(8'h00, "E0 74 es ajeno al pad");
+    rst = 1;
+    repeat (4) @(negedge clk);
+    rst = 0;
+    avisos = 0;
+    enviar_byte(8'hE0);
+    enviar_byte(8'h12);
+    enviar_trama(8'h3B, 0, 1, 1);
+    repeat (2710) @(negedge clk);
+    verificar(0, "Descartar desconocido y error");
+    if (avisos != 0) $fatal(1, "IRQ espuria");
+    enviar_byte(8'h75);
+    verificar(1, "Primer aviso");
+    if (avisos != 1 || dato_irq !== 1) $fatal(1, "IRQ make");
+    enviar_byte(8'hF0);
+    enviar_byte(8'h75);
+    verificar(0, "Segundo aviso");
+    if (avisos != 2 || dato_irq !== 0) $fatal(1, "IRQ break");
+    $display("PASS: flujo completo PS/2 -> NES (con E0)");
     $finish;
   end
 
   initial begin
-    #300000;
+    #3000000;
     $fatal(1, "Tiempo de simulacion agotado");
   end
 

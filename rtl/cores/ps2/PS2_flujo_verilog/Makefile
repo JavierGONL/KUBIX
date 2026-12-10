@@ -18,13 +18,12 @@ TOP    = PS2_FLUJO
 
 RX_DIR  = ../Recepcion_verilog
 ID_DIR  = ../IdentificarTrama_verilog
-NES_DIR = ../salida_nes_verilog
 FPGA_DIR = ../fpga_leds_verilog
 
 # Fuentes del flujo PS/2 (modulos reutilizados de otras carpetas)
 SRCS = $(TOP).v controlPS2_FLUJO.v datapathPS2_FLUJO.v \
        $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v \
-       $(ID_DIR)/ID_trama.v $(NES_DIR)/salida_nes.v
+       $(ID_DIR)/ID_trama.v $(RX_DIR)/TIMEOUT_PS2.v $(RX_DIR)/controlTIMEOUT_PS2.v $(RX_DIR)/datapathTIMEOUT_PS2.v
 
 # Fuentes y restricciones para la FPGA (wrapper cargable a la placa)
 FPGA_TOP  = top_ps2_leds
