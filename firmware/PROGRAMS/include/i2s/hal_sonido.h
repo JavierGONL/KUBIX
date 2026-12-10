@@ -63,8 +63,11 @@ void    playSound(SoundID audio_id);
 #define SONIDO_NIVEL 512u     /* muestras que audio_servicio() deja en la FIFO (32 ms) */
 #endif
 #ifndef SONIDO_FLASH
-#define SONIDO_FLASH 0        /* KUBIX no tiene el ctrl de flash del grupo D: la musica
-                                 de flash se lee por la flash mapeada (puntero, como RAM) */
+#define SONIDO_FLASH 0        /* 0 = las muestras son arrays const en C. Al ser const, el
+                                 linker las pone en .rodata, que corre desde la SPI flash
+                                 (igual que los assets de imagen de assets.c): la CPU las lee
+                                 instruccion a instruccion por la flash mapeada, sin el
+                                 controlador de flash del grupo D (SONIDO_FLASH=1) */
 #endif
 #ifndef SONIDO_FLASH_BASE
 #define SONIDO_FLASH_BASE 0x00100000u    /* misma region que AUDIO_BASE de audio.h */
