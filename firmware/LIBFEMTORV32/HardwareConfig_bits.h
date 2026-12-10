@@ -42,19 +42,19 @@
 #define HW_CONFIG_CPUINFO  (0x004D0000 + HW_CONFIG_CPUINFO_OFFSET)
 
 
-// I want to delete this but I'm not brave enough to fix everything later xd
-/* Backward compatibility aliases for old one-hot based code */
-#define IO_UART_DAT      UART_DATA
-#define IO_UART_CNTL     UART_CTRL
-#define IO_HW_CONFIG_RAM      HW_CONFIG_RAM
-#define IO_HW_CONFIG_DEVICES  HW_CONFIG_DEVICES
-#define IO_HW_CONFIG_CPUINFO  HW_CONFIG_CPUINFO
-#define IO_MAPPED_SPI_FLASH   MAPPED_SPI_FLASH_BASE
-
-/* Bit position constants (for code that checks specific bits) */
-#define IO_UART_DAT_bit      1
-#define IO_UART_CNTL_bit     2
-#define IO_HW_CONFIG_RAM_bit      17
-#define IO_HW_CONFIG_DEVICES_bit  18
-#define IO_HW_CONFIG_CPUINFO_bit  19
-#define IO_MAPPED_SPI_FLASH_bit   20
+// // I want to delete this but I'm not brave enough to fix everything later xd
+// /* Backward compatibility aliases for old one-hot based code */
+// #define IO_UART_DAT      UART_DATA
+// #define IO_UART_CNTL     UART_CTRL
+// #define IO_HW_CONFIG_RAM      HW_CONFIG_RAM
+// #define IO_HW_CONFIG_DEVICES  HW_CONFIG_DEVICES
+// #define IO_HW_CONFIG_CPUINFO  HW_CONFIG_CPUINFO
+// #define IO_MAPPED_SPI_FLASH   MAPPED_SPI_FLASH_BASE
+//
+// /* Bit position constants (for code that checks specific bits) */
+// #define IO_UART_DAT_bit      1
+// #define IO_UART_CNTL_bit     2
+// #define IO_HW_CONFIG_RAM_bit      17
+// #define IO_HW_CONFIG_DEVICES_bit  18
+// #define IO_HW_CONFIG_CPUINFO_bit  19
+// #define IO_MAPPED_SPI_FLASH_bit   20
