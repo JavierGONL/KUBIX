@@ -39,10 +39,18 @@ COMM_OBJS += cores/bram/bram.v
 LED_PANEL_DIR  = cores/hub75/
 LED_PANEL_OBJS = delay_unit.v hub75.v panel_memory.v panel_pwm.v scan_counter.v
 COMM_OBJS += $(addprefix $(LED_PANEL_DIR)/,$(LED_PANEL_OBJS))
+LED_PANEL_MEM_FILES ?= waitingScreen.hex
+PANEL_ASSETS_DIR     = ../firmware/PROGRAMS/ASSETS
+PANEL_WAITING_HEX    = $(LED_PANEL_DIR)waitingScreen.hex
 
 COMM_OBJS += SOC.v
 COMM_OBJS += cores/spi_flash/MappedSPIFlash.v
 COMM_OBJS += cores/spram/ice40up5k_spram.v
+
+
+NES_DIR = cores/nes
+NES_OBJS += nes_bit_counter.v nes_driver.v nes_fsm.v nes_notify.v nes_shift_reg.v nes_timer.v perip_nes.v poll_timer.v
+COMM_OBJS += $(addprefix $(NES_DIR)/,$(NES_OBJS))
 
 OBJS += $(COMM_OBJS)
 
@@ -53,7 +61,7 @@ SIM_OBJS    =
 # SPRAM wrapper (which needs the SB_SPRAM256KA primitive) is not needed.
 SIM_DUT_OBJS = $(filter-out cores/spram/ice40up5k_spram.v,$(COMM_OBJS))
 
-.PHONY: sim_quark sim_irq sim_quark_flash sim_verilator sim_post_syn_quark sim_post_syn_quark_efx svg svg_flash configure clean
+.PHONY: sim_quark sim_irq sim_quark_flash sim_verilator sim_post_syn_quark sim_post_syn_quark_efx svg svg_flash configure led_panel_assets clean
 
 # ---- Simulación -------------------------------------------------------------
 sim_quark:
@@ -76,7 +84,7 @@ sim_quark_flash:
 
 sim_verilator:
 	verilator -CFLAGS '-I../libfemtorv32/ -DSTANDALONE_FEMTOELF' -DBENCH -DBOARD_FREQ=10 -DCPU_FREQ=10 -DPASSTHROUGH_PLL -Wno-fatal \
-	--top-module SOC -cc -exe sim_main.cpp libfemtorv32/femto_elf.c soc_femto.v
+	--top-module SOC -cc -exe sim_main.cpp libfemtorv32/femto_elf.c SOC.v
 	cd obj_dir; make -f VSOC.mk
 	obj_dir/VSOC
 
@@ -111,8 +119,18 @@ svg_flash: $(FLASH_OBJS)
 	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat_flash.svg
 
 # ---- Genérico ---------------------------------------------------------------
-configure: ${TARGET}.fs
-	sudo openFPGALoader -b tangprimer20k -m impl/pnr/project.fs
+# configure se define en boards/gowin/gowin_tang_nano_20k.mk
+# Los .hex del panel se leen desde cores/hub75; se copian/generan aquí para
+# que la compilación funcione también en un clon limpio (los *.hex están
+# ignorados por git).
+led_panel_assets: $(PANEL_WAITING_HEX)
+
+$(PANEL_WAITING_HEX): $(PANEL_ASSETS_DIR)/waitingScreen.hex
+	cp $< $@
+
+# Si el .hex intermedio no existe, se regenera a partir del PNG original.
+$(PANEL_ASSETS_DIR)/waitingScreen.hex:
+	python3 ../firmware/TOOLS/img2hex.py -i $(PANEL_ASSETS_DIR)/waitingScreen.png -o $@ --hex -f rgb444
 
 clean: clean_efinix_flash clean_efinix clean_gowin
 	rm -rf impl obj_dir *svg a.out *.vcd *.json *.bit build

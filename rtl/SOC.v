@@ -2,16 +2,17 @@
 module SOC #(
     parameter UART_CLK_FREQ = 27000000,
     parameter UART_BAUD     = 57600
-    // Fichero que se precarga en la RAM al configurar la FPGA.
-    // Ruta relativa al directorio desde el que se ejecuta yosys (rtl/).
 ) (
     input             clk,
     input             resetn,
+
     // LEDS
     output wire       LEDS,
+
     // UART
     input             RXD,
     output            TXD,
+
     // Hub75
     output            LP_CLK,
     output            LATCH,
@@ -19,11 +20,18 @@ module SOC #(
     output      [4:0] ROW,
     output      [2:0] RGB0,
     output      [2:0] RGB1,
+
     // SPI flash
     output            spi_clk,
     output            spi_mosi,
     input             spi_miso,
-    output            spi_cs_n
+    output            spi_cs_n,
+
+    // NES
+    output       nes_latch,
+    output       nes_clock,
+    input        nes_data
+
 );
 
   wire [31:0] mem_addr;
@@ -32,6 +40,8 @@ module SOC #(
   wire [31:0] mem_wdata;
   wire [ 3:0] mem_wmask;
   reg  [ 9:0] cs;
+  wire [31:0] nes_dout;
+  wire nes_interrupt_request;
 
   // ============== Power-on reset ==============
   // Keep the CPU and peripherals in reset for a few cycles after the FPGA is
@@ -57,7 +67,6 @@ module SOC #(
   // =====================================================
   localparam [31:0] SPI_FLASH_BASE     = 32'h0080_0000;
   localparam [31:0] FLASH_CODE_OFFSET  = 32'h0002_0000;
-  // La CPU debe arrancar donde el linker coloca crt0 (_start):
   localparam [31:0] FLASH_RESET_ADDR   = SPI_FLASH_BASE + FLASH_CODE_OFFSET;
 
   wire        flash_sel = (mem_addr[31:22] == SPI_FLASH_BASE[31:22]);
@@ -89,8 +98,25 @@ module SOC #(
       .mem_wmask(mem_wmask),
       .mem_rbusy(flash_rbusy),
       .mem_wbusy(1'b0),
-      .interrupt_request(1'b0)
+      .interrupt_request(nes_interrupt_request)
   );
+
+  peripheral_nes #(
+      .CLK_FREQ(UART_CLK_FREQ)
+    ) nes0 (
+      .clk(clk),
+      .reset(!cpu_resetn),
+      .d_in(mem_wdata[15:0]),
+      .cs(cs[9]),
+      .addr(mem_addr[4:0]),
+      .rd(rd),
+      .wr(wr),
+      .d_out(nes_dout),
+      .nes_latch(nes_latch),
+      .nes_clock(nes_clock),
+      .nes_data(nes_data),
+      .interrupt_request(nes_interrupt_request)
+    );
 
   wire [31:0] RAM_rdata;
   wire [14:0] ram_word_address = mem_addr[16:2];
@@ -117,12 +143,11 @@ module SOC #(
   );
 `endif
 
-
   wire [31:0] uart_dout;
 
   peripheral_uart #(
 `ifdef ICE_BREAKER
-      .clk_freq(12000000),   // icebreaker board clock
+      .clk_freq(12000000),
 `else
       .clk_freq(UART_CLK_FREQ),
 `endif
@@ -168,15 +193,19 @@ module SOC #(
       case (mem_addr[31:16])
         16'h0040: cs = 10'b0000100000; // UART
         16'h0047: cs = 10'b0100000000; // HUB75
+        16'h0049: cs=  10'b1000000000; // NES
         default:  cs = 10'b0000000001; // RAM
       endcase
   end
 
   // ============== MUX de lecturas hacia el RV32 ==============
   always @* begin
-    if (flash_sel) mem_rdata = flash_rdata;
-    else if (cs[5]) mem_rdata = uart_dout;
-    else            mem_rdata = RAM_rdata;
+  if (flash_sel) mem_rdata = flash_rdata;
+  else case (cs)
+      10'b0000100000: mem_rdata = uart_dout;
+      10'b1000000000: mem_rdata = nes_dout;
+      default:       mem_rdata = RAM_rdata;
+    endcase
   end
 
 `ifdef BENCH

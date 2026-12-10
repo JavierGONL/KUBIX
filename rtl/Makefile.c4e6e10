@@ -1,13 +1,17 @@
 help: help-sim help-quartus
 clean: clean-zip clean-syn clean-sim
 top=SOC
+TOP=SOC
+TARGET=SOC
 #test bench del proyecto para la simulación
 tb=bench_quark.v
 MACROS_SIM=
 MACROS_RTL=
 MACROS_SYN=
-DESIGN=./top.v
+DESIGN=./SOC.v
+OBJS=$(DESIGN)
 DIR_BUILD=build
+BUILD_DIR=build
 DEVSERIAL=
 # Ruta donde está quartus instalado
 PATH_QUARTUS=/home/carlos/altera_lite/25.1std/quartus/bin/
@@ -18,5 +22,5 @@ Z=template
 MORE_SRC2SIM=
 MORE_SRC=docs
 
-MK_SYN=./altera-c4e6e10-syn.mk
+MK_SYN=./boards/altera/altera-c4e6e10-syn.mk
 include $(MK_SYN) 

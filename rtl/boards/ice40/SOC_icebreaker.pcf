@@ -34,6 +34,6 @@ set_io  RGB1[1] 48
 set_io  RGB1[2] 46
 
 # NES
-# set_io nes_latch  27
-# set_io nes_clock  26
-# set_io -pullup yes nes_data 25
+set_io nes_latch  27
+set_io nes_clock  26
+set_io -pullup yes nes_data 25

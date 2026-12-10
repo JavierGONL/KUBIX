@@ -2,7 +2,7 @@
 ##                      ALTERA                         ##
 ########################################################
 ALTERA_TOP         := $(TOP)
-ALTERA_PINS_FILE   := altera.tcl
+ALTERA_PINS_FILE   := boards/altera/altera.tcl
 ALTERA_CONF_DEV    := EPCS16
 ALTERA_FLASH_LOADER:= EP4CE10
 ALTERA_INDEX_DEV   := 1
