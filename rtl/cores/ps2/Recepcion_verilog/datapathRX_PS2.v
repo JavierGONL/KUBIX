@@ -5,14 +5,14 @@
 // un ciclo generados por el Control, igual que sh/add en control_mult):
 //   data_IN   : registro de desplazamiento (LSR) de 11 bits
 //   PARITY    : acumulador de paridad (XOR)
-//   COMP_PAR  : comprueba solo la paridad impar       -> ok_2
+//   COMP_PAR  : comprueba XOR de trama igual a cero       -> ok_2
 //   CONTADOR  : contador descendente BIT_COUNT (11 -> 0) -> dec con dec_sh
 //   COMP_BIT  : comparador de bits (BIT_COUNT == 0?)     -> ok_1
 //
 // Trama PS/2: start + data[8] + paridad + stop (11 bits).
 // data_rx = 8 bits de datos (sr[8:1]).
 //============================================================================
-module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx , ok_1 , ok_2 );
+module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx , ok_1 , ok_2 , comp11 );
 
  input clk;
  input rst;         // reset global (borra el dato retenido data_hold)
@@ -24,6 +24,7 @@ module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx ,
  output [7:0] data_rx;
  output ok_1;
  output ok_2;
+ output comp11;   // BIT_COUNT == 11 (COMP_BIT11): ninguna trama en curso
 
  // data_IN : registro de desplazamiento. Al final: sr[0] = start,
  // sr[8:1] = datos, sr[9] = paridad, sr[10] = stop.
@@ -49,17 +50,18 @@ module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx ,
    end else if (dec_sh) begin
      sr        <= {data_ps2, sr[10:1]};   // entra por MSB, desplaza hacia LSB
      bit_count <= bit_count - 1'b1;       // decrementa contador de bits
-     if (bit_count != 4'd11 && bit_count != 4'd1)
-       parity <= parity ^ data_ps2;       // 8 datos y paridad
+     parity <= parity ^ data_ps2;           // XOR de los 11 bits
    end
  end
 
  // COMP_BIT : BIT_COUNT == 0?
  assign ok_1 = (bit_count == 4'd0);
 
- // COMP_PAR : la paridad impar es la unica comprobacion. Los ciclos
- // de inicio y parada ocupan su posicion en la trama de 11 bits.
- assign ok_2 = parity;
+ // COMP_BIT11 : BIT_COUNT == 11? (lo usa la FSM TIMEOUT y el abort del RX)
+ assign comp11 = (bit_count == 4'd11);
+
+ // Incluyendo inicio y parada, una trama correcta tiene XOR cero.
+ assign ok_2 = !parity && (sr[0] == 1'b0) && (sr[10] == 1'b1);
 
  // data_RX : registro de SALIDA. A diferencia de una ventana combinacional
  // del shift register (que cambiaria bit a bit mientras llega la trama), este

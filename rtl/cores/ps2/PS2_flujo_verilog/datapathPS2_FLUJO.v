@@ -1,29 +1,31 @@
-// Bloques del datapath: RX_TECLADO, COMP_ERR, ID_TRAMA, VALID_i,
-// SALIDA_NES y COMP_DONE.
-module datapathPS2_FLUJO(
+// Bloques del datapath: RX_TECLADO, COMP_ERR, ID_TRAMA, VALID_i, banderas F0/E0,
+// OUT_RX (registro de botones) y COMP_DONE:
+// out_RX[i] <= ~F0 vive aqui, como parte de la logica principal.
+module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   input        clk,
-  input        rst,
+  input        rst,          // reset duro (global o START)
   input        data_ps2,
   input        clk_ps2,
   input        load_rx,
-  input        load_i,
-  input        salida_start,
-  input        count_done,
-  input        clear_done,
+  input        set_f0,
+  input        set_e0,
+  input        wr_out,
+  input        irq,
+  input        wait_idle,
+  output       idle,
+  input        clean,        // limpieza parcial: F0, E0, count_done_reg
 
   output       rx_done,
-  output reg   comp_err,
+  output       comp_err,
   output       is_f0,
-  output       idx_valid,
+  output       is_e0,
   output       valid_i,
-  output       comp_done,
+  output       done_t,
   output [7:0] out_RX
 );
 
-  localparam [3:0] I_INVALIDO = 4'hF;  // -1 en complemento a dos.
-
-  // Lleva las lineas asincronas al reloj del sistema. El filtro de CLK
-  // replica el acondicionamiento del demo de LEDs.
+  // Lleva las lineas asincronas al reloj del sistema (2 FF) y filtra CLK
+  // (3 muestras consecutivas), igual que el demo de LEDs.
   reg [1:0] clk_sync, data_sync;
   reg [2:0] clk_filter;
   reg       clk_ps2_f;
@@ -43,65 +45,75 @@ module datapathPS2_FLUJO(
     end
   end
 
-  // RX_TECLADO y COMP_ERR: el byte y el error se guardan juntos con rx_done.
+  // RX_TECLADO (con su FSM TIMEOUT paralela) y comparacion directa del error.
   wire [7:0] rx_byte;
-  wire       rx_error;
+  // COMP_ERR se consulta en RX cuando rx_done valida el error.
   reg  [7:0] data_rx;
 
-  RX_PS2 u_rx(
-    .clk(clk), .rst(rst), .data_ps2(data_sync[1]), .clk_ps2(clk_ps2_f),
-    .data_rx(rx_byte), .error(rx_error), .done(rx_done)
+  localparam IDLE_WIDTH = AV > 1 ? $clog2(AV) : 1;
+  reg [IDLE_WIDTH-1:0] idle_count;
+  wire lines_high = clk_ps2_f && data_sync[1];
+  assign idle = wait_idle && lines_high && idle_count == AV-1;
+  always @(posedge clk) begin
+    if (rst || !wait_idle || !lines_high) idle_count <= 0;
+    else if (!idle) idle_count <= idle_count + 1'b1;
+  end
+
+  RX_PS2 #(.AV(AV)) u_rx(
+    .clk(clk), .rst(rst || wait_idle), .data_ps2(data_sync[1]), .clk_ps2(clk_ps2_f),
+    .data_rx(rx_byte), .error(comp_err), .done(rx_done)
   );
 
   always @(posedge clk) begin
     if (rst) begin
       data_rx  <= 8'h00;
-      comp_err <= 1'b0;
     end else if (load_rx) begin
       data_rx  <= rx_byte;
-      comp_err <= rx_error;
     end
   end
 
-  // ID_TRAMA carga i solo para un scancode reconocido; F0 y los codigos
-  // desconocidos conservan el valor que ya tenia el registro.
+  // Banderas de prefijo. Persisten entre bytes hasta RESET. El break de una
+  // tecla extendida es  E0 F0 codigo : E0 sobrevive al F0 (F0 no pasa por RESET).
+  reg F0, E0;
+
+  always @(posedge clk) begin
+    if (rst || clean) begin
+      F0 <= 1'b0;
+      E0 <= 1'b0;
+    end else begin
+      if (set_f0) F0 <= 1'b1;
+      if (set_e0) E0 <= 1'b1;
+    end
+  end
+
+  // ID_TRAMA y VALID_i: combinacionales sobre data_rx (estable desde que se
+  // carga hasta el siguiente byte), asi que no hace falta registrar i.
   wire [2:0] indice;
-  reg  [3:0] i;
 
   ID_trama u_id(
-    .data_rx(data_rx), .is_f0(is_f0), .indice(indice), .idx_valid(idx_valid)
+    .data_rx(data_rx), .E0(E0),
+    .is_f0(is_f0), .is_e0(is_e0), .indice(indice), .valid_i(valid_i)
   );
 
-  always @(posedge clk) begin
-    if (rst || clear_done) begin
-      i <= I_INVALIDO;
-    end else if (load_i && idx_valid) begin
-      i <= {1'b0, indice};
-    end
-  end
-
-  assign valid_i = (i != I_INVALIDO);
-
-  // SALIDA_NES conserva out_RX y F0 entre bytes. En la etapa ID_TRAMA
-  // solo se procesa el prefijo o un codigo desconocido.
-  salida_nes u_salida(
-    .clk(clk), .rst(rst), .start(salida_start), .is_f0(is_f0),
-    .clear_f0(clear_done),
-    .idx(i[2:0]), .idx_valid(valid_i && !load_i),
-    .out_RX(out_RX), .F0(), .done()
-  );
-
-  // COMP_DONE: 30 incrementos de clk despues de actualizar out_RX.
-  reg [4:0] done_t;
+  // OUT_RX: out_RX[i] <= ~F0  (1 = presionado, 0 = soltado).
+  reg [7:0] out_reg;
 
   always @(posedge clk) begin
-    if (rst || clear_done) begin
-      done_t <= 5'd0;
-    end else if (count_done) begin
-      done_t <= done_t + 5'd1;
-    end
+    if (rst)         out_reg <= 8'h00;
+    else if (wr_out) out_reg[indice] <= ~F0;
   end
 
-  assign comp_done = (done_t == 5'd30);
+  assign out_RX = out_reg;
+
+  // El flanco de escritura cuenta como inicio del primer ciclo de IRQ.
+  reg [4:0] count_done_reg;
+
+  always @(posedge clk) begin
+    if (rst || clean) count_done_reg <= 5'd0;
+    else if (wr_out) count_done_reg <= 5'd29;
+    else if (irq && !done_t) count_done_reg <= count_done_reg - 5'd1;
+  end
+
+  assign done_t = (count_done_reg == 5'd0);
 
 endmodule

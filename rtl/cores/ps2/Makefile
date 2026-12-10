@@ -15,7 +15,7 @@ ECP5_SIM_CELLS ?= $(ECP5_SIM_DIR)/common_sim.vh $(ECP5_SIM_DIR)/ccu2c_sim.vh
 FLOW_DIR = PS2_flujo_verilog
 RX_DIR = Recepcion_verilog
 ID_DIR = IdentificarTrama_verilog
-NES_DIR = salida_nes_verilog
+
 
 OBJS = $(FLOW_DIR)/$(TARGET).v \
        $(FLOW_DIR)/controlPS2_FLUJO.v \
@@ -24,7 +24,7 @@ OBJS = $(FLOW_DIR)/$(TARGET).v \
        $(RX_DIR)/controlRX_PS2.v \
        $(RX_DIR)/datapathRX_PS2.v \
        $(ID_DIR)/ID_trama.v \
-       $(NES_DIR)/salida_nes.v
+       $(RX_DIR)/TIMEOUT_PS2.v $(RX_DIR)/controlTIMEOUT_PS2.v $(RX_DIR)/datapathTIMEOUT_PS2.v
 
 PER_OBJS = perip_ps2.v $(OBJS)
 CORE_TB = $(FLOW_DIR)/$(TARGET)_TB.v

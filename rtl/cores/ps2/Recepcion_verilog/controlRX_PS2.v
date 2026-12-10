@@ -1,4 +1,4 @@
-module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , rst_dp , dec_sh , load , error , done );
+module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , comp11 , tout , rst_dp , dec_sh , load , error , done );
 
  input clk;
  input rst;
@@ -6,6 +6,8 @@ module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , rst_dp , de
  input clk_ps2;
  input ok_1;
  input ok_2;
+ input comp11;   // BIT_COUNT == 11: ninguna trama en curso
+ input tout;     // timeout (FSM paralela): abortar la trama en curso
 
  output reg rst_dp;
  output reg dec_sh;
@@ -59,12 +61,19 @@ always @(posedge clk) begin
       NEG_CLK: begin
         rst_dp <= 0;
         dec_sh <= 0;
-        error  <= 0;
         done   <= 0;
-        if(clk_ps2)
-          state <= NEG_CLK;
-        else
-          state <= DEC_SH;
+        // Timeout con una trama a medias: se aborta por ST_ERROR -> DONE ->
+        // START (error=1, done=1). !rst_dp evita re-abortar justo al reiniciar.
+        if(tout && !comp11 && !rst_dp) begin
+          error <= 1;
+          state <= ST_ERROR;
+        end else begin
+          error <= 0;
+          if(clk_ps2 || tout)
+            state <= NEG_CLK;
+          else
+            state <= DEC_SH;
+        end
       end
 
       DEC_SH: begin
@@ -78,12 +87,17 @@ always @(posedge clk) begin
       POS_CLK: begin
         rst_dp <= 0;
         dec_sh <= 0;
-        error  <= 0;
         done   <= 0;
-        if(clk_ps2)
-          state <= COMP_BITC;
-        else
-          state <= POS_CLK;
+        if(tout && !comp11) begin
+          error <= 1;
+          state <= ST_ERROR;
+        end else begin
+          error <= 0;
+          if(clk_ps2)
+            state <= COMP_BITC;
+          else
+            state <= POS_CLK;
+        end
       end
 
       COMP_BITC: begin
