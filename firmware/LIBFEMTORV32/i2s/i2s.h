@@ -13,7 +13,9 @@
 
 #include <stdint.h>
 
+#ifndef I2S_BASE
 #define I2S_BASE          0x00460000u
+#endif
 #define I2S_CONTROL       (*(volatile uint32_t *)(I2S_BASE + 0x0u))
 #define I2S_STATUS        (*(volatile uint32_t *)(I2S_BASE + 0x4u))
 #define I2S_DATA          (*(volatile uint32_t *)(I2S_BASE + 0x8u))
