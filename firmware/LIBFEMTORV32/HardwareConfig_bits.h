@@ -5,7 +5,7 @@
 #define UART_BASE     0x00400000
 #define HUB75_BASE    0x00470000
 #define PS2_BASE      0x00480000
-#define NES_BASE 0x00490000u
+#define NES_BASE      0x00490000
 
 // UART register offsets (matching peripheral_uart.v addr[4:0])
 #define UART_DATA_OFFSET  0x08
@@ -41,6 +41,8 @@
 #define HW_CONFIG_DEVICES  (0x004D0000 + HW_CONFIG_DEVICES_OFFSET)
 #define HW_CONFIG_CPUINFO  (0x004D0000 + HW_CONFIG_CPUINFO_OFFSET)
 
+
+// I want to delete this but I'm not brave enough to fix everything later xd
 /* Backward compatibility aliases for old one-hot based code */
 #define IO_UART_DAT      UART_DATA
 #define IO_UART_CNTL     UART_CTRL
@@ -56,9 +58,3 @@
 #define IO_HW_CONFIG_DEVICES_bit  18
 #define IO_HW_CONFIG_CPUINFO_bit  19
 #define IO_MAPPED_SPI_FLASH_bit   20
-
-/* FGA bit masks (actual hardware bit positions) */
-#define FGA_BUSY_bit  (1 << 28)
-#define FGA_VBL_bit   (1 << 31)
-#define FGA_HBL_bit   (1 << 30)
-#define FGA_DA_bit    (1 << 29)

@@ -82,9 +82,4 @@ int sd_writesector(uint32_t sector, uint8_t* buffer, uint32_t sector_count); /* 
 /* Mapped SPI FLASH */
 #define SPI_FLASH_BASE ((void*)MAPPED_SPI_FLASH_BASE)
 
-/* FAT_IO_LIB */
-#define USE_FILELIB_STDIO_COMPAT_NAMES
-#define FAT_INLINE inline
-#include <fat_io_lib/fat_filelib.h>
-
 #endif
