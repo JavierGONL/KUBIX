@@ -30,7 +30,14 @@ module SOC #(
     // NES
     output       nes_latch,
     output       nes_clock,
-    input        nes_data
+    input        nes_data,
+
+    // rxtx_flash: periferico de LECTURA de Flash (grupo Jhon).
+    // Pines SPI PROPIOS, separados de la Flash de programa (spi_*).
+    output       rxflash_cs_n,
+    output       rxflash_sclk,
+    output       rxflash_mosi,
+    input        rxflash_miso
 
 );
 
@@ -42,6 +49,10 @@ module SOC #(
   reg  [ 9:0] cs;
   wire [31:0] nes_dout;
   wire nes_interrupt_request;
+
+  // rxtx_flash: salida de datos del periferico de lectura de Flash (cs[1]).
+  wire [31:0] rxflash_dout;
+  wire        rxflash_rbusy;
 
   // ============== Power-on reset ==============
   // Keep the CPU and peripherals in reset for a few cycles after the FPGA is
@@ -123,6 +134,26 @@ module SOC #(
   wire        wr = |mem_wmask;
   wire        rd = mem_rstrb;
 
+  // ============== rxtx_flash: periferico de LECTURA de Flash (cs[1]) =======
+  // Base 0x004A0000. La CPU escribe la direccion (0x00) -> dispara; sondea
+  // DONE (0x08); lee DATA (0x04). Pines SPI propios (rxflash_*), separados de
+  // la Flash de programa. Controlador con shift >>1 (corrige la Flash fisica).
+  peripheral_rxtx_flash rxtx_flash0 (
+      .clk(clk),
+      .reset(!cpu_resetn),
+      .d_in(mem_wdata),
+      .cs(cs[1]),
+      .addr(mem_addr[4:0]),
+      .rd(rd),
+      .wr(wr),
+      .d_out(rxflash_dout),
+      .rbusy(rxflash_rbusy),
+      .MOSI(rxflash_mosi),
+      .SCLK(rxflash_sclk),
+      .CS_flash(rxflash_cs_n),
+      .MISO(rxflash_miso)
+    );
+
 `ifdef ICE_BREAKER
   ice40up5k_spram RAM (
       .clk  (clk),
@@ -194,6 +225,7 @@ module SOC #(
         16'h0040: cs = 10'b0000100000; // UART
         16'h0047: cs = 10'b0100000000; // HUB75
         16'h0049: cs=  10'b1000000000; // NES
+        16'h004A: cs = 10'b0000000010; // rxtx_flash (cs[1])
         default:  cs = 10'b0000000001; // RAM
       endcase
   end
@@ -204,6 +236,7 @@ module SOC #(
   else case (cs)
       10'b0000100000: mem_rdata = uart_dout;
       10'b1000000000: mem_rdata = nes_dout;
+      10'b0000000010: mem_rdata = rxflash_dout; // rxtx_flash (cs[1])
       default:       mem_rdata = RAM_rdata;
     endcase
   end

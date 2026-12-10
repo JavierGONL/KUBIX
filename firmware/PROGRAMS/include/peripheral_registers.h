@@ -196,4 +196,14 @@
 #define PS2_BUTTON_LEFT (1u << 6)
 #define PS2_BUTTON_RIGHT (1u << 7)
 
+/* rxtx_flash: periferico de LECTURA de Flash SPI (grupo Jhon), cs[1].
+ * Base 0x004A0000, ventana libre de 64 KB. Offsets en bytes; accesos 32 bits.
+ * Protocolo polling: escribir FLASH_ADDR dispara; sondear FLASH_DONE (bit 0);
+ * leer FLASH_DATA. API completa en include/rxtx_flash.h.
+ * NO es la Flash de programa (0x00800000): esa corre el codigo del CPU. */
+#define FLASH_BASE 0x004A0000u
+#define FLASH_ADDR_OFFSET 0x00u /* W: direccion de 24 bits; escribir DISPARA. */
+#define FLASH_DATA_OFFSET 0x04u /* R: los 32 bits leidos. */
+#define FLASH_DONE_OFFSET 0x08u /* R: bit 0 = 1 cuando la lectura termino. */
+
 #endif

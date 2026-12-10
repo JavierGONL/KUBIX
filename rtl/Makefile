@@ -52,6 +52,11 @@ NES_DIR = cores/nes
 NES_OBJS += nes_bit_counter.v nes_driver.v nes_fsm.v nes_notify.v nes_shift_reg.v nes_timer.v perip_nes.v poll_timer.v
 COMM_OBJS += $(addprefix $(NES_DIR)/,$(NES_OBJS))
 
+# rxtx_flash: periferico de lectura de Flash (cs[1], grupo Jhon)
+RXTX_FLASH_DIR  = cores/rxtx_flash
+RXTX_FLASH_OBJS = compa.v cont_env.v cont_rec.v control.v rx32.v tx32.v rxtx_flash_shr.v peripheral_rxtx_flash_shr.v
+COMM_OBJS += $(addprefix $(RXTX_FLASH_DIR)/,$(RXTX_FLASH_OBJS))
+
 OBJS += $(COMM_OBJS)
 
 FLASH_OBJS  = $(COMM_OBJS)
