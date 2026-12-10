@@ -9,11 +9,17 @@ Driver y reproductor son del Equipo I (repo I2S), reutilizados aquí.
 |---|---|---|
 | `i2s.h`, `i2s.c` | Driver de bajo nivel: registros del periférico (`i2s_config`, `i2s_start/stop`, `i2s_write`, `i2s_put`, `i2s_nivel`). | repo I2S (`i2s.h` con `I2S_BASE`/`FCIA_FPGA` adaptados a KUBIX) |
 | `hal_sonido.h`, `hal_sonido.c` | Reproductor: mezcla hasta 4 voces y llena la FIFO. API `initSound` / `playSound` / `sonido_bucle` / `audio_servicio`. | repo I2S (`DIV_SONIDO`/`SONIDO_FLASH` adaptados) |
-| `sonidos_vacio.c` | Tabla de sonidos **vacía** (`sonidos_cantidad = 0`). Es el estado por defecto: no hay sonidos cargados. | repo I2S (idéntico) |
+| `sonidos_vacio.c` | Tabla de sonidos **vacía** (`sonidos_cantidad = 0`). | repo I2S (idéntico) |
+| `sonidos.c` | **Ejemplo/plantilla temporal**: tabla con un efecto corto embebido (`const`→flash). Reemplazar por los sonidos reales (ver abajo). | generado con `mksonidos.py` |
 
-`SONIDO_FLASH = 0`: KUBIX no usa el controlador de flash del grupo D. La música
-grande vive en la SPI flash y se apunta por la **flash mapeada** en memoria
-(`SPI_FLASH_BASE 0x00800000 + offset`), que el mezclador lee como si fuera RAM.
+**Enlazar solo UNA tabla**: `sonidos.c` (con sonidos) **o** `sonidos_vacio.c`
+(vacía). Las dos definen `sonidos_tabla[]`/`sonidos_cantidad`, así que incluir
+ambas da error de símbolo duplicado.
+
+`SONIDO_FLASH = 0`: KUBIX no usa el controlador de flash del grupo D. Tanto los
+efectos como la música son arreglos `const` que el linker pone en `.rodata`, y
+`.rodata` corre desde la **SPI flash** (igual que `assets.c`): la CPU los lee
+por la flash mapeada, sin consumir RAM.
 
 ## Agregar sonidos / canciones
 
