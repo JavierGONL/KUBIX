@@ -127,7 +127,21 @@ module SOC #(
       .interrupt_request(nes_interrupt_request)
     );
 
-  peripheral_ps2 ps2_0 (
+  // AV = ciclos de clk por periodo del PS/2 mas lento (10 kHz). Se deriva de
+  // la frecuencia real del reloj del SoC (27 MHz Tang Nano -> 2700;
+  // 12 MHz iCEBreaker -> 1200) para que el timing PS/2 sea correcto en
+  // cualquier placa. REPEAT_CYCLES = AV*3000 (~300 ms): tiempo antes de cada
+  // repeticion del auto-repeat por hardware; suficiente para que un toque
+  // corto no la alcance (toque = 1 input) y mantener si repita.
+  peripheral_ps2 #(
+`ifdef ICE_BREAKER
+      .AV(12000000 / 10000),
+      .REPEAT_CYCLES((12000000 / 10000) * 3000)
+`else
+      .AV(UART_CLK_FREQ / 10000),
+      .REPEAT_CYCLES((UART_CLK_FREQ / 10000) * 3000)
+`endif
+    ) ps2_0 (
       .clk(clk),
       .reset(!cpu_resetn),
       .d_in(mem_wdata[15:0]),
