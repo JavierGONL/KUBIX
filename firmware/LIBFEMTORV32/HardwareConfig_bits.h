@@ -28,6 +28,13 @@
 #define HW_CONFIG_DEVICES_OFFSET  0x04
 #define HW_CONFIG_CPUINFO_OFFSET  0x08
 
+// PS2 register offsets (matching perip_ps2.v addr[4:0])
+#define PS2_DATA_OFFSET   0x10   // out_RX: estado de botones [7:0] (A,B,Select,Start,Up,Down,Left,Right)
+#define PS2_DONE_OFFSET   0x14   // done: flag de trama completa (bit 0)
+
+// NES register offset (matching perip_nes.v addr[4:0])
+#define NES_DATA_OFFSET   0x10   // buttons_q: estado de botones [7:0]
+
 // MAPPED SPI FLASH base address
 #define MAPPED_SPI_FLASH_BASE 0x00800000
 
@@ -36,6 +43,9 @@
 #define UART_CTRL      (UART_BASE + UART_CTRL_OFFSET)
 #define HUB75_CTRL     (HUB75_BASE + 0x00)
 #define PS2_CTRL       (PS2_BASE + 0x00)
+#define PS2_DATA       (PS2_BASE + PS2_DATA_OFFSET)
+#define PS2_DONE       (PS2_BASE + PS2_DONE_OFFSET)
+#define NES_DATA       (NES_BASE + NES_DATA_OFFSET)
 
 #define HW_CONFIG_RAM      (0x004D0000 + HW_CONFIG_RAM_OFFSET)
 #define HW_CONFIG_DEVICES  (0x004D0000 + HW_CONFIG_DEVICES_OFFSET)
