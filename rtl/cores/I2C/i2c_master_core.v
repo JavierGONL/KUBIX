@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module i2c_master_core (
-    input  wire        clk,          // Reloj del sistema (25 MHz)
+    input  wire        clk,          // Reloj del sistema
     input  wire        rst,          // Reset síncrono activo en alto
 
     // Interfaz de control y registros
@@ -78,9 +78,12 @@ module i2c_master_core (
         end
     end
 
-    // Generador de pulso tick_4x con soporte de Clock Stretching en Q2
+    // START repetido y STOP liberan SCL en Q1. Esperar antes de cambiar
+    // SDA en Q2, incluso si el esclavo mantiene SCL bajo.
+    wire early_release = (state == ST_REP_START) || (state == ST_STOP);
     wire waiting_stretch = (scl_oe_n == 1'b1) && (scl_sync == 1'b0) &&
-                           (phase == Q2) && (state != ST_IDLE) && (state != ST_HOLD);
+                           ((early_release && phase == Q1) ||
+                            (!early_release && phase == Q2 && state != ST_IDLE && state != ST_HOLD));
     wire tick_4x = (presc_cnt == prescaler) && !waiting_stretch;
 
     always @(posedge clk) begin
@@ -135,7 +138,7 @@ module i2c_master_core (
                         Q0, Q1: begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b1; end
                         Q2:     begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b0; end // SDA baja con SCL=1 (START)
                         Q3:     begin
-                            scl_oe_n <= 1'b0; // Baja SCL para iniciar bit 7
+                            scl_oe_n <= !tick_4x; // Baja SCL al final de Q3
                             sda_oe_n <= 1'b0;
                             if (tick_4x) state <= ST_SEND_BYTE;
                         end
@@ -148,7 +151,7 @@ module i2c_master_core (
                         Q1: begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b1; end // Sube SCL=1
                         Q2: begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b0; end // SDA baja con SCL=1 (Repeated START)
                         Q3: begin
-                            scl_oe_n <= 1'b0;
+                            scl_oe_n <= !tick_4x;
                             sda_oe_n <= 1'b0;
                             if (tick_4x) state <= ST_SEND_BYTE;
                         end
@@ -161,7 +164,7 @@ module i2c_master_core (
                         Q0, Q1: scl_oe_n <= 1'b0;
                         Q2:     scl_oe_n <= 1'b1; // Pulso alto de SCL
                         Q3: begin
-                            scl_oe_n <= 1'b0;
+                            scl_oe_n <= !tick_4x;
                             if (tick_4x) begin
                                 if (bit_cnt == 3'd0) begin
                                     state <= ST_CHECK_ACK;
@@ -183,7 +186,7 @@ module i2c_master_core (
                             if (tick_4x) ack_err <= sda_sync; // Muestreo en el centro de SCL=1
                         end
                         Q3: begin
-                            scl_oe_n <= 1'b0;
+                            scl_oe_n <= !tick_4x;
                             if (tick_4x) begin
                                 if (ack_err) begin
                                     state <= ST_STOP; // NACK -> aborta limpiamente con STOP
@@ -237,7 +240,7 @@ module i2c_master_core (
                             if (tick_4x) rx_shift <= {rx_shift[6:0], sda_sync};
                         end
                         Q3: begin
-                            scl_oe_n <= 1'b0;
+                            scl_oe_n <= !tick_4x;
                             if (tick_4x) begin
                                 if (bit_cnt == 3'd0) begin
                                     rx_data <= rx_shift;
@@ -256,7 +259,7 @@ module i2c_master_core (
                         Q0, Q1: scl_oe_n <= 1'b0;
                         Q2:     scl_oe_n <= 1'b1;
                         Q3: begin
-                            scl_oe_n <= 1'b0;
+                            scl_oe_n <= !tick_4x;
                             if (tick_4x) begin
                                 if (stop_after_read) begin
                                     state <= ST_STOP;
@@ -272,26 +275,18 @@ module i2c_master_core (
                 end
 
                 ST_STOP: begin
-                    case (phase)
-                        Q0: begin scl_oe_n <= 1'b0; sda_oe_n <= 1'b0; end // Asegura SDA=0 con SCL=0
-                        Q1: begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b0; end // Sube SCL=1 manteniendo SDA=0
-                        Q2: begin scl_oe_n <= 1'b1; sda_oe_n <= 1'b1; end // Suelta SDA=1 con SCL=1 (STOP)
-                        Q3: begin
-                            scl_oe_n <= 1'b1;
-                            sda_oe_n <= 1'b1;
-                            if (tick_4x) begin
-                                ready    <= 1'b1;
-                                bus_hold <= 1'b0;
-                                done     <= 1'b1;
-                                state    <= ST_IDLE;
-                            end
-                        end
-                    endcase
+                    // SDA sube con SCL alto. Conservar ACK_ERR hasta el proximo START.
+                    scl_oe_n <= (phase != Q0);
+                    sda_oe_n <= (phase == Q3);
+                    if (phase == Q3 && tick_4x) begin
+                        bus_hold <= 0;
+                        ready <= 1;
+                        done <= 1;
+                        state <= ST_IDLE;
+                    end
                 end
-
                 default: state <= ST_IDLE;
             endcase
         end
     end
-
 endmodule

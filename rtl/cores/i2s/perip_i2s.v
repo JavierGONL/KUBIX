@@ -17,7 +17,7 @@
 //   ctrl_i2s     FSM de Moore                 (ctrl_i2s.v)
 //   salidas registradas y mux_dout            (procesos, aqui)
 //
-// Mapa de registros (base 0x0047_0000, cs8):
+// Mapa de registros (base 0x0046_0000, cs6):
 //   0x0 CONTROL R/W  [0] EN   [1] FLUSH (pulso)   [2] CLR_ERR (pulso)
 //   0x4 STATUS  R    [10:0] LEVEL  [16] EMPTY  [17] FULL  [18] UNDERFLOW
 //                    [19] OVERFLOW [20] RUN

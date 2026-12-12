@@ -2,11 +2,11 @@
  * i2s.h: registros y funciones de bajo nivel de perip_i2s (KUBIX, Equipo I)
  * ----------------------------------------------------------------------------
  * Mapa de registros (README, seccion 3.3). Solo accesos de 32 bits.
- *   0x0047_0000 CONTROL R/W  [0] EN  [1] FLUSH  [2] CLR_ERR
- *   0x0047_0004 STATUS  R    [10:0] LEVEL [16] EMPTY [17] FULL [18] UNDERFLOW
+ *   0x0046_0000 CONTROL R/W  [0] EN  [1] FLUSH  [2] CLR_ERR
+ *   0x0046_0004 STATUS  R    [10:0] LEVEL [16] EMPTY [17] FULL [18] UNDERFLOW
  *                            [19] OVERFLOW [20] RUN
- *   0x0047_0008 DATA    W    [7:0] muestra u8 (WAV de 8 bits, silencio 0x80)
- *   0x0047_000C CLKDIV  R/W  [15:0] DIV
+ *   0x0046_0008 DATA    W    [7:0] muestra u8 (WAV de 8 bits, silencio 0x80)
+ *   0x0046_000C CLKDIV  R/W  [15:0] DIV
  * ========================================================================== */
 #ifndef I2S_H
 #define I2S_H
@@ -36,14 +36,14 @@
 
 /* Parametros del periferico (README, seccion 4) */
 #ifndef FCIA_FPGA
-#define FCIA_FPGA         27000000u              /* FPGA de 27 MHz (Tang Nano 20K) */
+#define FCIA_FPGA         12000000u              /* iCEBreaker */
 #endif
 #define FS_AUDIO          44100u
 #define PROF_FIFO         1024u
 #define DIV_MIN           4u
-/* DIV_AUDIO = round(FCIA_FPGA / (32*FS_AUDIO)) = 18 con 25 MHz */
+/* DIV_AUDIO = round(FCIA_FPGA / (32*FS_AUDIO)) = 9 con 12 MHz */
 #define DIV_AUDIO         ((FCIA_FPGA + 16u * FS_AUDIO) / (32u * FS_AUDIO))
-/* Muestras por segundo reales, redondeadas: 43 403 con 25 MHz */
+/* Muestras por segundo reales, redondeadas: 41 667 con 12 MHz */
 #define FS_REAL           ((FCIA_FPGA + 16u * DIV_AUDIO) / (32u * DIV_AUDIO))
 
 /* Nivel de la FIFO */

@@ -44,6 +44,7 @@ PANEL_ASSETS_DIR     = ../firmware/PROGRAMS/ASSETS
 PANEL_WAITING_HEX    = $(LED_PANEL_DIR)waitingScreen.hex
 
 COMM_OBJS += SOC.v
+# Flash de arranque: MappedSPIFlash (flash interna de la placa)
 COMM_OBJS += cores/spi_flash/MappedSPIFlash.v
 COMM_OBJS += cores/spram/ice40up5k_spram.v
 
@@ -60,10 +61,14 @@ PS2_OBJS += Recepcion_verilog/TIMEOUT_PS2.v Recepcion_verilog/controlTIMEOUT_PS2
 PS2_OBJS += IdentificarTrama_verilog/ID_trama.v
 COMM_OBJS += $(addprefix $(PS2_DIR)/,$(PS2_OBJS))
 
-# I2S audio (Equipo I)
-I2S_DIR = cores/i2s
-I2S_OBJS = perip_i2s.v ctrl_i2s.v div_i2s.v fifo_i2s.v shr_i2s.v slot_i2s.v
-COMM_OBJS += $(addprefix $(I2S_DIR)/,$(I2S_OBJS))
+MOUSE_DIR = cores/ps2_mouse
+MOUSE_CORE_SOURCES = $(sort $(wildcard $(MOUSE_DIR)/TOP/*.v $(MOUSE_DIR)/TOP/*/*.v))
+MOUSE_GENERATED_RTL = $(BUILD_DIR)/ps2_mouse/mouse_rtl.v
+MOUSE_OBJS = $(MOUSE_GENERATED_RTL) $(MOUSE_DIR)/peripheral_ps2_mouse_mmio.v
+COMM_OBJS += $(MOUSE_OBJS)
+
+$(MOUSE_GENERATED_RTL): $(MOUSE_CORE_SOURCES) $(MOUSE_DIR)/peripheral_ps2_mouse.v $(MOUSE_DIR)/prepare_soc_sources.py
+	python3 $(MOUSE_DIR)/prepare_soc_sources.py $@
 
 OBJS += $(COMM_OBJS)
 

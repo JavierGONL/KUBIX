@@ -82,12 +82,12 @@ Antes de escribir C, el periférico debe existir en RTL y estar conectado en `rt
 ### Paso 1: fijar el contrato hardware/software
 
 Antes de tocar código, documenta el contrato. Ejemplo para un periférico
-hipotético `EVENT` en `0x004A0000`:
+hipotético `EVENT` en `0x00440000`:
 
 | Registro | Offset | Dirección | Bits | Acceso | Reset | Efecto |
 |---|---:|---:|---|---|---:|---|
-| `EVENT_DATA` | `0x10` | `0x004A0010` | `[7:0]` | R | 0 | Devuelve el evento pendiente; la lectura lo limpia |
-| `EVENT_CTRL` | `0x14` | `0x004A0014` | `[0]` enable | R/W | 0 | Habilita el periférico |
+| `EVENT_DATA` | `0x10` | `0x00440010` | `[7:0]` | R | 0 | Devuelve el evento pendiente; la lectura lo limpia |
+| `EVENT_CTRL` | `0x14` | `0x00440014` | `[0]` enable | R/W | 0 | Habilita el periférico |
 
 El contrato debe responder al menos:
 
@@ -107,7 +107,7 @@ El sitio canónico para las bases es
 
 ```c
 /* firmware/LIBFEMTORV32/HardwareConfig_bits.h */
-#define EVENT_BASE          0x004A0000u
+#define EVENT_BASE          0x00440000u
 #define EVENT_DATA_OFFSET   0x10u
 #define EVENT_CTRL_OFFSET   0x14u
 ```
@@ -450,3 +450,64 @@ Después, desde `rtl/`, ejecuta el objetivo de la placa correspondiente
 - Flags y reglas: `firmware/config.mk`, `firmware/makefile.inc`.
 - Objetivos de programa: `firmware/PROGRAMS/Makefile`.
 - Enlazadores: `firmware/CRT/baremetal.ld`, `firmware/CRT/spiflash_*.ld`.
+
+### EEPROM AT24C256 en iCEBreaker
+
+Desde la raíz, `make -C rtl ICEBREAKER.all` sintetiza y programa el SoC y
+graba el firmware de juegos en la flash SPI a partir de `0x20000`.
+Para compilar sin programar, usa `make -C rtl ICEBREAKER.synth` y
+`make -C firmware/PROGRAMS BOARD=icebreaker main.spiflash.bin`.
+
+El maestro I²C ocupa la dirección base `0x00460000`. El archivo
+`rtl/boards/ice40/i2c.pcf` asigna SCL a P2_9 (20) y SDA a P2_3 (21).
+Usa pull-ups externos a 3,3 V y una tierra común. La biblioteca
+`firmware/PROGRAMS/include/i2_eeprom.h` usa la dirección de 7 bits
+`0x50` por defecto. El menú inicializa el controlador a 12 MHz con
+SCL nominal de 25 kHz. El arranque conserva el contenido de la EEPROM.
+
+### Audio I²S en iCEBreaker
+
+I²S comparte la dirección base con I²C y los pines con el mando NES.
+Desconecta el mando antes de conectar el MAX98357A. Usa BCLK en P2_2
+(25), LRC en P2_1 (27) y DIN en P2_7 (26). El perfil de audio desactiva
+el mando NES. El teclado PS/2 permanece disponible en ambos perfiles.
+
+Compila con `make -C rtl ICEBREAKER.synth ICEBREAKER_PMOD=i2s`.
+Para programar la placa y el firmware, usa `make -C rtl ICEBREAKER.all ICEBREAKER_PMOD=i2s`.
+El controlador de audio se incluye en `libfemtorv32.a`. Actualiza la biblioteca
+con `make -C firmware/LIBFEMTORV32 libfemtorv32.a` e incluye `i2s/i2s.h`
+en la aplicación. Configura el divisor con `i2s_config`, carga muestras de
+8 bits en la FIFO y activa la reproducción con `i2s_start`. El perfil habilita
+el periférico. El menú de juegos no genera sonido por sí solo.
+
+Para volver al perfil I²C con NES, desconecta el amplificador y ejecuta
+`make -C rtl ICEBREAKER.all`.
+
+### Mouse PS/2 en KUBIX
+
+El mouse usa la base MMIO `0x00440000`. El teclado usa `0x00480000`
+y el control NES usa `0x00490000`. Al igual que el teclado, el mouse
+entrega los ocho bits de botones en el offset `0x10`, en orden de menor a
+mayor peso: A, B, Select, Start, Up, Down, Left, Right. Los clics izquierdo
+y derecho se leen como A y B, y la rueda como Select y Start.
+
+En firmware, incluye `ps2_mouse.h` desde LIBFEMTORV32. Llama a
+`ps2_mouse_init()` al arrancar y guarda el contador que retorna. Pasa un
+puntero a ese contador y a un `uint8_t` a `ps2_mouse_poll()` en el bucle
+principal. Cuando retorna 1, el byte de salida se puede procesar con el mismo
+mapa de botones que usa el teclado. El mouse entrega muestras por paquete.
+Un desplazamiento puede repetirse en paquetes seguidos o quedar en el último
+paquete cuando el mouse se detiene.
+
+| Registro | Dirección | Uso |
+|---|---|---|
+| INIT | `0x0044000C` | Escribir 1 para iniciar el mouse |
+| DATA | `0x00440010` | Último paquete traducido a botones NES |
+| DONE | `0x00440014` | Pulso de paquete completo |
+| PACKETS | `0x00440018` | Contador persistente usado por la librería |
+
+El mouse forma parte del SoC. Para asignar sus pines en Tang Nano 9K, pasa
+al objetivo `build_tang_nano_9k_ps2` un archivo adicional con
+`NANO9K_MOUSE_CST=/ruta/mouse.cst`. Ese archivo debe asignar los pines
+`ps2_clk_m` y `ps2_dat_m` al cableado real. Ambas líneas son
+bidireccionales de drenador abierto.
