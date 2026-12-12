@@ -36,20 +36,16 @@ NANO9K_FW_PROG  ?= main
 
 NANO9K: NANO9K.synth NANO9K.prog
 
-NANO9K.synth: $(COMM_OBJS) firmware.hex $(NANO9K_CST)
-	mkdir -p "$(NANO9K_BUILD)"
-	cp firmware.hex "$(NANO9K_BUILD)/firmware.hex"
-	@mkdir -p "$(NANO9K_BUILD)/cores/hub75"
-	@for file in $(LED_PANEL_MEM_FILES); do cp "$(LED_PANEL_DIR)/$$file" "$(NANO9K_BUILD)/cores/hub75/$$file"; done
-	cd "$(NANO9K_BUILD)" && "$(NANO9K_YOSYS)" -Q -T -q -l $(NANO9K_TOP)_synth.log -p 'read_verilog $(NANO9K_SOURCES); synth_gowin -top $(NANO9K_TOP) -json $(NANO9K_TOP)_synth.json; check -assert'
-	"$(NANO9K_NEXTPNR)" --device $(NANO9K_DEVICE) --top $(NANO9K_TOP) --json $(NANO9K_BUILD)/$(NANO9K_TOP)_synth.json --write $(NANO9K_BUILD)/$(NANO9K_TOP)_pnr.json --freq 27 --vopt family=$(NANO9K_FAMILY) --vopt cst=$(NANO9K_CST) --seed 1 --report $(NANO9K_BUILD)/$(NANO9K_TOP)_report.json --log $(NANO9K_BUILD)/$(NANO9K_TOP)_pnr.log
-	"$(NANO9K_PACK)" -d $(NANO9K_FAMILY) -o $(NANO9K_BUILD)/$(NANO9K_TOP).fs $(NANO9K_BUILD)/$(NANO9K_TOP)_pnr.json
+NANO9K.synth:
+	"$(NANO9K_YOSYS)" -l SOC_synth.log -p 'read_verilog $(OBJS); synth_gowin -top $(NANO9K_TOP) -json SOC.json; check -assert'
+	"$(NANO9K_NEXTPNR)" --device $(NANO9K_DEVICE) --json SOC.json --write SOC_pnr.json --freq 27 --vopt family=$(NANO9K_FAMILY) --vopt cst=$(NANO9K_CST) --seed 1
+	"$(NANO9K_PACK)" -d $(NANO9K_FAMILY) -o SOC.fs SOC_pnr.json
 
 # .show no abre GUI en nextpnr-himbaechel; se deja como alias de .synth.
 NANO9K.show: NANO9K.synth
 
 NANO9K.prog:
-	openFPGALoader --board tangnano9k --write-sram --bitstream $(NANO9K_BUILD)/$(NANO9K_TOP).fs
+	openFPGALoader --board tangnano9k --write-sram --bitstream SOC.fs
 
 # main.c -> main.spiflash.bin (linker testbench). El .bin resultante se graba
 # en la flash con el grabador externo.
