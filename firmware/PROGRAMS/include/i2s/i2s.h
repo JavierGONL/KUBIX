@@ -36,7 +36,7 @@
 
 /* Parametros del periferico (README, seccion 4) */
 #ifndef FCIA_FPGA
-#define FCIA_FPGA         12000000u              /* iCEBreaker */
+#define FCIA_FPGA         27000000u              /* Tang Nano 9K */
 #endif
 #define FS_AUDIO          44100u
 #define PROF_FIFO         1024u
