@@ -83,9 +83,8 @@ module SOC #(
   wire [31:0] flash_rdata;
   wire        flash_rbusy;
 
-  // Flash de arranque: rxtx_flash_boot (nucleo rxtx_flash_shr con interfaz de
-  // memoria). Reemplaza MappedSPIFlash; misma interfaz, encaja sin mas cambios.
-  rxtx_flash_boot flash (
+  // Flash de arranque: MappedSPIFlash (flash interna de la placa).
+  MappedSPIFlash flash (
       .clk(clk),
       .rstrb(flash_rstrb),
       .word_address(mem_addr[21:2]),
