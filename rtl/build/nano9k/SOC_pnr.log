@@ -1,0 +1,368 @@
+Info: Using uarch 'gowin' for device 'GW1NR-LV9QN88PC6/I5'
+
+Info: Cell O_psram_ck[0] not found
+Info: Cell O_psram_ck[1] not found
+Info: Cell O_psram_ck_n[0] not found
+Info: Cell O_psram_ck_n[1] not found
+Info: Cell O_psram_cs_n[0] not found
+Info: Cell O_psram_cs_n[1] not found
+Info: Cell O_psram_reset_n[0] not found
+Info: Cell O_psram_reset_n[1] not found
+Info: Cell IO_psram_dq[0] not found
+Info: Cell IO_psram_dq[1] not found
+Info: Cell IO_psram_dq[2] not found
+Info: Cell IO_psram_dq[3] not found
+Info: Cell IO_psram_dq[4] not found
+Info: Cell IO_psram_dq[5] not found
+Info: Cell IO_psram_dq[6] not found
+Info: Cell IO_psram_dq[7] not found
+Info: Cell IO_psram_dq[8] not found
+Info: Cell IO_psram_dq[9] not found
+Info: Cell IO_psram_dq[10] not found
+Info: Cell IO_psram_dq[11] not found
+Info: Cell IO_psram_dq[12] not found
+Info: Cell IO_psram_dq[13] not found
+Info: Cell IO_psram_dq[14] not found
+Info: Cell IO_psram_dq[15] not found
+Info: Cell IO_psram_rwds[0] not found
+Info: Cell IO_psram_rwds[1] not found
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:23, MUX2_LU7:29, MUX2_LUT6:53, MUX2_LUT5:270
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 279 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack GW JTAG...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0xc104dede
+
+Info: Device utilisation:
+Info: 	                 VCC:       1/      1   100%
+Info: 	                 IOB:      28/    276    10%
+Info: 	                LUT4:    3027/   8640    35%
+Info: 	              OSER16:       0/     80     0%
+Info: 	              IDES16:       0/     80     0%
+Info: 	            IOLOGICI:       0/    276     0%
+Info: 	            IOLOGICO:       0/    276     0%
+Info: 	           MUX2_LUT5:     676/   4320    15%
+Info: 	           MUX2_LUT6:     203/   2160     9%
+Info: 	           MUX2_LUT7:      75/   1080     6%
+Info: 	           MUX2_LUT8:      23/   1080     2%
+Info: 	                 ALU:     440/   6480     6%
+Info: 	                 GND:       1/      1   100%
+Info: 	                 DFF:     891/   6480    13%
+Info: 	           RAM16SDP4:      32/    270    11%
+Info: 	               BSRAM:      16/     26    61%
+Info: 	              ALU54D:       0/     10     0%
+Info: 	     MULTADDALU18X18:       0/     10     0%
+Info: 	        MULTALU18X18:       0/     10     0%
+Info: 	        MULTALU36X18:       0/     10     0%
+Info: 	           MULT36X36:       0/      5     0%
+Info: 	           MULT18X18:       0/     20     0%
+Info: 	             MULT9X9:       0/     40     0%
+Info: 	              PADD18:       0/     20     0%
+Info: 	               PADD9:       0/     40     0%
+Info: 	                 GSR:       1/      1   100%
+Info: 	                 OSC:       0/      1     0%
+Info: 	                rPLL:       0/      2     0%
+Info: 	           FLASH608K:       0/      1     0%
+Info: 	                BUFG:       0/     22     0%
+Info: 	                DQCE:       0/     24     0%
+Info: 	                 DCS:       0/      8     0%
+Info: 	               DHCEN:       0/     24     0%
+Info: 	              CLKDIV:       0/      8     0%
+Info: 	             CLKDIV2:       0/     16     0%
+Info: 	           MIPI_IBUF:       0/     22     0%
+Info: 	           MIPI_OBUF:       0/     20     0%
+
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 1855 cells, random placement wirelen = 80563.
+Info:     at initial placer iter 0, wirelen = 2656
+Info:     at initial placer iter 1, wirelen = 2118
+Info:     at initial placer iter 2, wirelen = 1975
+Info:     at initial placer iter 3, wirelen = 1949
+Info: Running main analytical placer, max placement attempts per cell = 3663924.
+Info:     at iteration #1, type ALL: wirelen solved = 1979, spread = 16373, legal = 32943; time = 0.30s
+Info:     at iteration #2, type ALL: wirelen solved = 2920, spread = 16590, legal = 29737; time = 0.26s
+Info:     at iteration #3, type ALL: wirelen solved = 3706, spread = 15224, legal = 27023; time = 0.24s
+Info:     at iteration #4, type ALL: wirelen solved = 4349, spread = 14632, legal = 26502; time = 0.23s
+Info:     at iteration #5, type ALL: wirelen solved = 4903, spread = 15143, legal = 29630; time = 0.86s
+Info:     at iteration #6, type ALL: wirelen solved = 5402, spread = 15009, legal = 30447; time = 0.38s
+Info:     at iteration #7, type ALL: wirelen solved = 5706, spread = 15585, legal = 29737; time = 0.52s
+Info:     at iteration #8, type ALL: wirelen solved = 6732, spread = 15968, legal = 28641; time = 0.28s
+Info:     at iteration #9, type ALL: wirelen solved = 7109, spread = 16098, legal = 31112; time = 0.65s
+Info: HeAP Placer Time: 4.26s
+Info:   of which solving equations: 0.91s
+Info:   of which spreading cells: 0.10s
+Info:   of which strict legalisation: 3.00s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 208, wirelen = 26502
+Info:   at iteration #5: temp = 0.000000, timing cost = 59, wirelen = 17686
+Info:   at iteration #10: temp = 0.000000, timing cost = 57, wirelen = 15913
+Info:   at iteration #15: temp = 0.000000, timing cost = 53, wirelen = 15358
+Info:   at iteration #20: temp = 0.000000, timing cost = 51, wirelen = 15001
+Info:   at iteration #25: temp = 0.000000, timing cost = 50, wirelen = 14692
+Info:   at iteration #30: temp = 0.000000, timing cost = 50, wirelen = 14646
+Info:   at iteration #35: temp = 0.000000, timing cost = 49, wirelen = 14628
+Info:   at iteration #36: temp = 0.000000, timing cost = 49, wirelen = 14628 
+Info: SA placement time 14.48s
+
+Info: Max frequency for clock 'CPU.clk': 72.80 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 3 endpoint(s)
+Info:          + represents [1,3) endpoint(s)
+Info: [ 23301,  23963) |**+
+Info: [ 23963,  24625) |*****+
+Info: [ 24625,  25287) |*****+
+Info: [ 25287,  25949) |** 
+Info: [ 25949,  26611) |+
+Info: [ 26611,  27273) |+
+Info: [ 27273,  27935) |* 
+Info: [ 27935,  28597) |****+
+Info: [ 28597,  29259) |***+
+Info: [ 29259,  29921) |*********+
+Info: [ 29921,  30583) |********* 
+Info: [ 30583,  31245) |***** 
+Info: [ 31245,  31907) |******* 
+Info: [ 31907,  32569) |*************************+
+Info: [ 32569,  33231) |********************************* 
+Info: [ 33231,  33893) |******************************************************+
+Info: [ 33893,  34555) |************************************************************ 
+Info: [ 34555,  35217) |*****************************+
+Info: [ 35217,  35879) |********************** 
+Info: [ 35879,  36541) |*******************************************************+
+Info: Checksum: 0x89d187b4
+Info: Routing globals...
+Warning: Failed to route net 'CPU.clk' from X46Y16/F6 to X7Y26/A7 using dedicated routing.
+Warning: Failed to route net 'CPU.clk' from X46Y16/F6 to X12Y26/A5 using dedicated routing.
+Info:     'CPU.clk' net was routed using global resources partially.
+Info:     'CPU.Bimm[11]' is routed using segments.
+Info:     'hub75_display.addr_bottom[5]' is routed using segments.
+Info:     'hub75_display.addr_bottom[3]' is routed using segments.
+Info:     'hub75_display.addr_bottom[7]' is routed using segments.
+Info:     'hub75_display.addr_bottom[9]' is routed using segments.
+Info:     'hub75_display.addr_bottom[10]' is routed using segments.
+Info:     'hub75_display.addr_bottom[6]' is routed using segments.
+Info:     'CPU.aluShamt_DFFRE_Q_2_D_LUT3_F_I2[1]' is routed using segments.
+Info:     'hub75_display.addr_bottom[4]' is routed using segments.
+Info:     'cpu_resetn' is routed using segments.
+Info:     'CPU.mtvec_DFFRE_Q_15_D_MUX2_LUT5_O_S0_LUT3_I2_F_LUT4_F_I3[1]' is routed using segments.
+Info:     'CPU.aluShamt_DFFRE_Q_2_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_SUM_LUT4_I1_F[0]' is routed using segments.
+Info:     'hub75_display.addr_bottom[8]' is routed using segments.
+Info:     'CPU.mem_wmask_DFFR_Q_RESET_LUT4_I0_F' is routed using segments.
+Info:     'CPU.mem_wmask_DFFR_Q_D_LUT4_F_I1_LUT2_F_I0[5]' is routed using segments.
+Info:     'CPU.mepc_DFFRE_Q_10_D[3]' is routed using segments.
+Info:     'CPU.aluShamt_DFFRE_Q_2_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_SUM_LUT4_I1_F_LUT4_I1_F_LUT4_F_I3_MUX2_LUT8_O_I0_MUX2_LUT7_O_S0[3]' is routed using segments.
+Info:     'CPU.aluReg_DFFRE_Q_2_D_MUX2_LUT5_O_I0_LUT3_F_I1[4]' is routed using segments.
+Info:     'CPU.Bimm[2]' is routed using segments.
+Info:     'CPU.mtvec_DFFRE_Q_1_D_MUX2_LUT5_O_S0_LUT4_I2_F[4]' is routed using segments.
+Info:     'CPU.interrupt_request_sticky' is routed using segments.
+Info:     'RAM.wdata_LUT3_F_2_I0_LUT4_I3_1_F_MUX2_LUT5_I1_O_LUT3_I2_F_MUX2_LUT5_S0_O_MUX2_LUT8_O_I0_MUX2_LUT7_O_S0[5]' is routed using segments.
+Info:     'CPU.Bimm[3]' is routed using segments.
+Info:     'CPU.mem_addr_LUT3_F_I2_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_SUM[4]' is routed using segments.
+Info:     'CPU.mem_addr_LUT3_F_10_I2[1]' is routed using segments.
+Info:     'CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN_SUM[4]' is routed using segments.
+Info:     'CPU.Bimm[1]' is routed using segments.
+Info:     'CPU.rs1_zero' is routed using segments.
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 12885 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |       13        838 |   13   838 |     11903|       0.51       0.51|
+Info:       2000 |       17       1650 |    4   812 |     10908|       0.28       0.80|
+Info:       3000 |       20       2471 |    3   821 |      9912|       0.43       1.23|
+Info:       4000 |       26       3260 |    6   789 |      8920|       0.38       1.61|
+Info:       5000 |       36       4083 |   10   823 |      7932|       0.45       2.06|
+Info:       6000 |       43       4894 |    7   811 |      6940|       0.44       2.50|
+Info:       7000 |       58       5693 |   15   799 |      5975|       0.45       2.95|
+Info:       8000 |       75       6509 |   17   816 |      5024|       0.51       3.45|
+Info:       9000 |      109       7294 |   34   785 |      4076|       0.54       3.99|
+Info:      10000 |      153       8064 |   44   770 |      3195|       0.57       4.56|
+Info:      11000 |      206       8877 |   53   813 |      2291|       0.75       5.31|
+Info:      12000 |      268       9666 |   62   789 |      1444|       0.68       5.98|
+Info:      13000 |      379      10384 |  111   718 |       646|       0.98       6.96|
+Info:      13967 |      505      11121 |  126   737 |         0|       0.97       7.93|
+Info: Routing complete.
+Info: Router1 time 7.93s
+Info: Checksum: 0x834611a5
+
+Info: Critical path report for clock 'CPU.clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.46  0.46 Source CPU.instr_DFFRE_Q_5.Q
+Info:    routing  1.37  1.83 Net CPU.Bimm[6] (9,13) -> (11,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_4_I2_ALU_SUM.I0
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.96  2.79 Source CPU.mem_addr_LUT3_F_4_I2_ALU_SUM.COUT
+Info:    routing  0.00  2.79 Net CPU.mem_addr_LUT3_F_4_I2_ALU_SUM_COUT (11,10) -> (11,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_5_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  2.84 Source CPU.mem_addr_LUT3_F_5_I2_ALU_SUM.COUT
+Info:    routing  0.00  2.84 Net CPU.mem_addr_LUT3_F_5_I2_ALU_SUM_COUT (11,10) -> (11,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_6_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  2.90 Source CPU.mem_addr_LUT3_F_6_I2_ALU_SUM.COUT
+Info:    routing  0.00  2.90 Net CPU.mem_addr_LUT3_F_6_I2_ALU_SUM_COUT (11,10) -> (11,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_7_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  2.96 Source CPU.mem_addr_LUT3_F_7_I2_ALU_SUM.COUT
+Info:    routing  0.00  2.96 Net CPU.mem_addr_LUT3_F_7_I2_ALU_SUM_COUT (11,10) -> (11,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_8_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.01 Source CPU.mem_addr_LUT3_F_8_I2_ALU_SUM.COUT
+Info:    routing  0.00  3.01 Net CPU.mem_addr_LUT3_F_8_I2_ALU_SUM_COUT (11,10) -> (12,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_9_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.07 Source CPU.mem_addr_LUT3_F_9_I2_ALU_SUM.COUT
+Info:    routing  0.00  3.07 Net CPU.mem_addr_LUT3_F_9_I2_ALU_SUM_COUT (12,10) -> (12,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_10_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.13 Source CPU.mem_addr_LUT3_F_10_I2_ALU_SUM.COUT
+Info:    routing  0.00  3.13 Net CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT (12,10) -> (12,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.18 Source CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN.COUT
+Info:    routing  0.00  3.18 Net CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN_COUT (12,10) -> (12,10)
+Info:                          Sink CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.24 Source CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.COUT
+Info:    routing  0.00  3.24 Net CPU.mem_addr_LUT3_F_10_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT (12,10) -> (12,10)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.06  3.30 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM.COUT
+Info:    routing  0.00  3.30 Net flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT (12,10) -> (12,10)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN.CIN
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_sim.v:938.25-938.29
+Info:      logic  0.56  3.86 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN.SUM
+Info:    routing  0.41  4.27 Net flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM[3] (12,10) -> (13,10)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0_MUX2_LUT5_O_I0_LUT4_F.I3
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.62  4.90 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0_MUX2_LUT5_O_I0_LUT4_F.F
+Info:    routing  0.00  4.90 Net flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0_MUX2_LUT5_O_I0 (13,10) -> (13,10)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0_MUX2_LUT5_O.I0
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:151.9-151.11
+Info:      logic  0.47  5.37 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0_MUX2_LUT5_O.O
+Info:    routing  1.44  6.81 Net flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT6_O_S0[3] (13,10) -> (11,14)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT5_O_I0_LUT4_F.I3
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.62  7.43 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT5_O_I0_LUT4_F.F
+Info:    routing  0.00  7.43 Net flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT5_O_I0 (11,14) -> (11,14)
+Info:                          Sink flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT5_O.I0
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:151.9-151.11
+Info:      logic  0.47  7.91 Source flash.cmd_addr_DFFE_Q_6_D_MUX2_LUT5_O_I1_LUT3_F_I2_ALU_SUM_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_SUM_LUT3_F_I2_MUX2_LUT5_S0_O_MUX2_LUT5_O.O
+Info:    routing  1.37  9.27 Net CPU.aluShamt_DFFRE_Q_2_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_SUM_LUT4_I1_F_LUT4_I1_F_LUT4_F_I3_MUX2_LUT8_O_I0_MUX2_LUT7_O_S0[4] (11,14) -> (9,11)
+Info:                          Sink RAM.wen_LUT4_F_I3_MUX2_LUT5_O_I1_LUT4_F.I2
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.82  10.10 Source RAM.wen_LUT4_F_I3_MUX2_LUT5_O_I1_LUT4_F.F
+Info:    routing  0.00  10.10 Net RAM.wen_LUT4_F_I3_MUX2_LUT5_O_I1 (9,11) -> (9,11)
+Info:                          Sink RAM.wen_LUT4_F_I3_MUX2_LUT5_O.I1
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:151.13-151.15
+Info:      logic  0.50  10.60 Source RAM.wen_LUT4_F_I3_MUX2_LUT5_O.O
+Info:    routing  1.76  12.36 Net CPU.aluShamt_DFFRE_Q_2_D_LUT3_F_I1_ALU_SUM_CIN_ALU_COUT_SUM_LUT4_I1_F_LUT4_I1_F_LUT4_F_I3[2] (9,11) -> (5,13)
+Info:                          Sink CPU.mem_rdata_LUT4_F_3.I3
+Info:                          Defined in:
+Info:                               /home/jhon/gowin-open-tools/install/bin/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.62  12.99 Source CPU.mem_rdata_LUT4_F_3.F
+Info:    routing  0.96  13.94 Net mem_rdata[21] (5,13) -> (7,12)
+Info:                          Sink CPU.rs2_zero_DFFSE_Q_D_LUT4_F.I1
+Info:                          Defined in:
+Info:                               /home/jhon/Documentos/repo_general/KUBIX/rtl/SOC.v:42.15-42.24
+Info:      logic  1.10  15.04 Source CPU.rs2_zero_DFFSE_Q_D_LUT4_F.F
+Info:    routing  0.00  15.04 Net CPU.rs2_zero_DFFSE_Q_D (7,12) -> (7,12)
+Info:                          Sink CPU.rs2_zero_DFFSE_Q.D
+Info:      setup  0.40  15.44 Source CPU.rs2_zero_DFFSE_Q.D
+Info: 8.13 ns logic, 7.31 ns routing
+
+Info: Max frequency for clock 'CPU.clk': 64.76 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 3 endpoint(s)
+Info:          + represents [1,3) endpoint(s)
+Info: [ 21596,  22320) |+
+Info: [ 22320,  23044) | 
+Info: [ 23044,  23768) |+
+Info: [ 23768,  24492) |*+
+Info: [ 24492,  25216) |+
+Info: [ 25216,  25940) |*+
+Info: [ 25940,  26664) |+
+Info: [ 26664,  27388) |+
+Info: [ 27388,  28112) |****+
+Info: [ 28112,  28836) |*+
+Info: [ 28836,  29560) |******+
+Info: [ 29560,  30284) |**********+
+Info: [ 30284,  31008) |********+
+Info: [ 31008,  31732) |**************+
+Info: [ 31732,  32456) |**************+
+Info: [ 32456,  33180) |******************************+
+Info: [ 33180,  33904) |************************************************************ 
+Info: [ 33904,  34628) |***********************************+
+Info: [ 34628,  35352) |*******************+
+Info: [ 35352,  36076) |*****+
+
+2 warnings, 0 errors
+
+Info: Program finished normally.
