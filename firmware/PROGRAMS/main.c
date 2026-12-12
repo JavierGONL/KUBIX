@@ -359,6 +359,7 @@ int main(void) {
 
   static uint32_t next_dbg = 0;
   for (;;) {
+printf("%d", 2);
     int key = key_pop();
     if (key) {
       handle_key(key);

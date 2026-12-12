@@ -44,7 +44,10 @@ PANEL_ASSETS_DIR     = ../firmware/PROGRAMS/ASSETS
 PANEL_WAITING_HEX    = $(LED_PANEL_DIR)waitingScreen.hex
 
 COMM_OBJS += SOC.v
-COMM_OBJS += cores/spi_flash/MappedSPIFlash.v
+# Flash de arranque: rxtx_flash_boot (reemplaza MappedSPIFlash)
+RXTX_BOOT_DIR  = cores/rxtx_flash_boot
+RXTX_BOOT_OBJS = compa.v cont_env.v cont_rec.v control_boot.v rx32.v tx32.v rxtx_flash_core_boot.v rxtx_flash_boot.v
+COMM_OBJS += $(addprefix $(RXTX_BOOT_DIR)/,$(RXTX_BOOT_OBJS))
 COMM_OBJS += cores/spram/ice40up5k_spram.v
 
 
