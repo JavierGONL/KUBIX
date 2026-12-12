@@ -4,6 +4,7 @@
 // Device base addresses (matching RTL SOC.v mem_addr[31:16] decoder)
 #define UART_BASE     0x00400000
 #define HUB75_BASE    0x00470000
+#define I2C_BASE      0x00460000
 #define PS2_BASE      0x00480000
 #define NES_BASE      0x00490000
 #define PS2_MOUSE_BASE 0x00440000
@@ -36,6 +37,12 @@
 // NES register offset (matching perip_nes.v addr[4:0])
 #define NES_DATA_OFFSET   0x10   // buttons_q: estado de botones [7:0]
 
+// I2C register offsets (matching peripheral_i2c.v)
+#define I2C_CTRL_OFFSET       0x00
+#define I2C_STATUS_OFFSET     0x04
+#define I2C_DATA_OFFSET       0x08
+#define I2C_PRESCALER_OFFSET  0x0C
+
 // MAPPED SPI FLASH base address
 #define MAPPED_SPI_FLASH_BASE 0x00800000
 
@@ -47,6 +54,10 @@
 #define PS2_DATA       (PS2_BASE + PS2_DATA_OFFSET)
 #define PS2_DONE       (PS2_BASE + PS2_DONE_OFFSET)
 #define NES_DATA       (NES_BASE + NES_DATA_OFFSET)
+#define I2C_CTRL       (I2C_BASE + I2C_CTRL_OFFSET)
+#define I2C_STATUS     (I2C_BASE + I2C_STATUS_OFFSET)
+#define I2C_DATA       (I2C_BASE + I2C_DATA_OFFSET)
+#define I2C_PRESCALER  (I2C_BASE + I2C_PRESCALER_OFFSET)
 #define PS2_MOUSE_INIT    (PS2_MOUSE_BASE + 0x0C)
 #define PS2_MOUSE_DATA    (PS2_MOUSE_BASE + 0x10)
 #define PS2_MOUSE_DONE    (PS2_MOUSE_BASE + 0x14)
