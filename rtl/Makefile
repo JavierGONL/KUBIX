@@ -65,9 +65,7 @@ MOUSE_DIR = cores/ps2_mouse
 MOUSE_CORE_SOURCES = $(sort $(wildcard $(MOUSE_DIR)/TOP/*.v $(MOUSE_DIR)/TOP/*/*.v))
 MOUSE_GENERATED_RTL = $(BUILD_DIR)/ps2_mouse/mouse_rtl.v
 MOUSE_OBJS = $(MOUSE_GENERATED_RTL) $(MOUSE_DIR)/peripheral_ps2_mouse_mmio.v
-# PS/2 mouse: espacio de memoria reservado en SOC.v (0x0044), periferico NO
-# instanciado todavia. No se anade a COMM_OBJS; se deja la definicion de las
-# fuentes para cuando se reintegre.
+COMM_OBJS += $(MOUSE_OBJS)
 
 # I2C e I2S van siempre en el SoC (direcciones 0x0045 y 0x0046).
 COMM_OBJS += cores/I2C/perip_i2c.v cores/I2C/peripheral_i2c.v cores/I2C/i2c_master_core.v

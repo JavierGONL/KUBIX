@@ -63,8 +63,8 @@
 #define I2C_DATA       (I2C_BASE + I2C_DATA_OFFSET)
 #define I2C_PRESCALER  (I2C_BASE + I2C_PRESCALER_OFFSET)
 #define PS2_MOUSE_INIT    (PS2_MOUSE_BASE + 0x0C)
-#define PS2_MOUSE_DATA    (PS2_MOUSE_BASE + 0x10)
-#define PS2_MOUSE_DONE    (PS2_MOUSE_BASE + 0x14)
+#define PS2_MOUSE_DATA    (PS2_MOUSE_BASE + 0x10) // Reading acknowledges the pending event
+#define PS2_MOUSE_DONE    (PS2_MOUSE_BASE + 0x14) // Sticky interrupt-pending status
 #define PS2_MOUSE_PACKETS (PS2_MOUSE_BASE + 0x18)
 
 #define HW_CONFIG_RAM      (0x004D0000 + HW_CONFIG_RAM_OFFSET)

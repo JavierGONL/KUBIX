@@ -35,7 +35,7 @@ IO_LOC "LP_CLK" 29;
 IO_PORT "LP_CLK" IO_TYPE=LVCMOS33;
 IO_LOC "LATCH" 30;
 IO_PORT "LATCH" IO_TYPE=LVCMOS33;
-IO_LOC "NOE" 36;
+IO_LOC "NOE" 39;
 IO_PORT "NOE" IO_TYPE=LVCMOS33;
 IO_LOC "ROW[0]" 33;
 IO_LOC "ROW[1]" 34;
@@ -73,6 +73,12 @@ IO_LOC "ps2_clk" 84;
 IO_PORT "ps2_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC "ps2_dat" 83;
 IO_PORT "ps2_dat" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// ---- PS/2 mouse (desconectar la microSD mientras se usa el mouse) ----
+IO_LOC "mouse_ps2_clk" 31;
+IO_PORT "mouse_ps2_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "mouse_ps2_dat" 32;
+IO_PORT "mouse_ps2_dat" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // ---- I2C (0x0045) ----
 IO_LOC "i2c_scl" 48;

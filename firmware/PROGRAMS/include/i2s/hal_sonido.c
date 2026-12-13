@@ -16,9 +16,10 @@ int sonido_iniciar(void)
     int result = i2s_config(DIV_SONIDO);
     if (result != 0)
         return result;
-    i2s_start();                 /* EN = 1 */
     p = fin = 0;
     listo = 1;
+    audio_servicio();            /* precarga silencio antes del primer frame */
+    i2s_start();                 /* EN = 1 */
     return 0;
 }
 

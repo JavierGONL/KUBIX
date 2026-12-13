@@ -25,7 +25,7 @@
 #include "i2s.h"
 
 #ifndef DIV_SONIDO
-#define DIV_SONIDO   49u      /* Fs = FCIA_FPGA/(32*49); ~17 kHz a 27 MHz */
+#define DIV_SONIDO   53u      /* Fs = FCIA_FPGA/(32*53); ~16 kHz a 27 MHz */
 #endif
 #ifndef SONIDO_NIVEL
 #define SONIDO_NIVEL 512u     /* muestras que audio_servicio() deja en la FIFO */

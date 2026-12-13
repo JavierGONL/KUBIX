@@ -39,6 +39,10 @@ module SOC #(
     input        ps2_clk,
     input        ps2_dat,
 
+    // PS2 mouse
+    inout        mouse_ps2_clk,
+    inout        mouse_ps2_dat,
+
     // I2C
     inout        i2c_scl,
     inout        i2c_sda,
@@ -69,9 +73,12 @@ module SOC #(
   wire nes_interrupt_request;
   wire [31:0] ps2_dout;
   wire ps2_interrupt_request;
+  wire mouse_interrupt_request;
 
   // IRQ del CPU: OR de las fuentes de interrupción
-  wire cpu_interrupt_request = nes_interrupt_request | ps2_interrupt_request;
+  wire cpu_interrupt_request = nes_interrupt_request |
+                               ps2_interrupt_request |
+                               mouse_interrupt_request;
 
   // ============== Power-on reset ==============
   // Keep the CPU and peripherals in reset for a few cycles after the FPGA is
@@ -192,8 +199,6 @@ module SOC #(
       .interrupt_request(ps2_interrupt_request)
     );
 
-  // I2C (cs[3], 0x0045). Antes compartia 0x0046 con I2S; reubicado para que
-  // ambos coexistan en la Tang Nano.
   wire [31:0] i2c_dout;
   perip_i2c i2c_0 (
       .clk(clk), .reset(!cpu_resetn), .cs(cs[3]),
@@ -220,9 +225,25 @@ module SOC #(
       .i2s_sd(i2s_sd)
     );
 
-  // PS/2 mouse: espacio de memoria RESERVADO en 0x0044 (cs[7]) para integrarlo
-  // mas adelante. El periferico no esta instanciado todavia; se devuelve 0.
-  wire [31:0] mouse_dout = 32'b0;
+  // PS/2 mouse (0x0044): DONE queda pendiente hasta leer OUT.
+  wire [31:0] mouse_dout;
+  peripheral_ps2_mouse_mmio #(
+      .CLK_MHZ(UART_CLK_FREQ / 1000000)
+  ) mouse0 (
+      .clk(clk),
+      .reset(!cpu_resetn),
+      .cs(cs[7]),
+      .rd(rd),
+      .wr(wr),
+      .addr(mem_addr[4:0]),
+      .d_in(mem_wdata),
+      .wmask(mem_wmask),
+      .d_out(mouse_dout),
+      .done(),
+      .interrupt_request(mouse_interrupt_request),
+      .data_ps2(mouse_ps2_dat),
+      .clk_ps2(mouse_ps2_clk)
+  );
 
   // MAX7219 auxiliary LED matrix (0x004A0000)
   wire [31:0] max7219_dout;
@@ -303,7 +324,7 @@ module SOC #(
     else
       case (mem_addr[31:16])
         16'h0040: cs = 11'b00000100000; // UART        (cs[5])
-        16'h0044: cs = 11'b00010000000; // PS/2 mouse  (cs[7]) RESERVADO
+        16'h0044: cs = 11'b00010000000; // PS/2 mouse  (cs[7])
         16'h0045: cs = 11'b00000001000; // I2C         (cs[3])
         16'h0046: cs = 11'b00001000000; // I2S         (cs[6])
         16'h0047: cs = 11'b00100000000; // HUB75       (cs[8])
@@ -322,7 +343,7 @@ module SOC #(
       11'b00000100000: mem_rdata = uart_dout;   // UART
       11'b00000001000: mem_rdata = i2c_dout;    // I2C
       11'b00001000000: mem_rdata = i2s_dout;    // I2S
-      11'b00010000000: mem_rdata = mouse_dout;  // PS/2 mouse (reservado -> 0)
+      11'b00010000000: mem_rdata = mouse_dout;  // PS/2 mouse
       11'b00000010000: mem_rdata = ps2_dout;    // PS2 teclado
       11'b01000000000: mem_rdata = nes_dout;    // NES
       11'b00000000010: mem_rdata = uart_display_dout;
