@@ -16,14 +16,14 @@ IO_PORT "TXD" IO_TYPE=LVCMOS33;
 IO_LOC "RXD" 18;
 IO_PORT "RXD" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// ---- Flash SPI de la placa (arranque; antes externa en 25-28) ----
-IO_LOC "spi_cs_n" 60;
+// ---- Flash SPI rxtx (arranque; jumpers) ----
+IO_LOC "spi_cs_n" 25;
 IO_PORT "spi_cs_n" IO_TYPE=LVCMOS33;
-IO_LOC "spi_clk" 59;
+IO_LOC "spi_clk" 26;
 IO_PORT "spi_clk" IO_TYPE=LVCMOS33;
-IO_LOC "spi_mosi" 61;
+IO_LOC "spi_mosi" 27;
 IO_PORT "spi_mosi" IO_TYPE=LVCMOS33;
-IO_LOC "spi_miso" 62;
+IO_LOC "spi_miso" 28;
 IO_PORT "spi_miso" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // ---- Panel HUB75 ----
@@ -57,11 +57,11 @@ IO_PORT "RGB1[1]" IO_TYPE=LVCMOS33;
 IO_PORT "RGB1[2]" IO_TYPE=LVCMOS33;
 
 // ---- NES ----
-IO_LOC "nes_latch" 77;
-IO_PORT "nes_latch" IO_TYPE=LVCMOS33 DRIVE=4 SLEW_RATE=SLOW;
-IO_LOC "nes_clock" 76;
-IO_PORT "nes_clock" IO_TYPE=LVCMOS33 DRIVE=4 SLEW_RATE=SLOW;
-IO_LOC "nes_data" 75;
+IO_LOC "nes_latch" 63;
+IO_PORT "nes_latch" IO_TYPE=LVCMOS33;
+IO_LOC "nes_clock" 86;
+IO_PORT "nes_clock" IO_TYPE=LVCMOS33;
+IO_LOC "nes_data" 85;
 IO_PORT "nes_data" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // ---- PS2 ----
