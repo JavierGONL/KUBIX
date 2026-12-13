@@ -1,8 +1,11 @@
 `timescale 1ns / 1ps
+
 module SOC #(
     parameter UART_CLK_FREQ = 27000000,
-    parameter UART_BAUD     = 57600
+    parameter UART_BAUD         = 57600,
+    parameter UART_DISPLAY_BAUD = 115200
 ) (
+
     input             clk,
     input             resetn,
 
@@ -41,17 +44,20 @@ module SOC #(
     inout        i2c_sda,
 
     // I2S audio (MAX98357A)
-    output       i2s_bclk,
-    output       i2s_lrclk,
-    output       i2s_sd,
+    output i2s_bclk,
+    output i2s_lrclk,
+    output i2s_sd,
 
     // MAX7219 auxiliary LED matrix
-    output       MAX7219_DIN,
-    output       MAX7219_CLK,
-    output       MAX7219_CS
+    output MAX7219_DIN,
+    output MAX7219_CLK,
+    output MAX7219_CS,
+
+    output DISPLAY_TXD
 );
 
-  wire [31:0] mem_addr;
+
+    wire [31:0] mem_addr;
   reg  [31:0] mem_rdata;
   wire        mem_rstrb;
   wire [31:0] mem_wdata;
@@ -125,6 +131,26 @@ module SOC #(
       .mem_wbusy(1'b0),
       .interrupt_request(cpu_interrupt_request)
   );
+
+  wire [31:0] uart_display_dout;
+
+  peripheral_uart #(
+    .clk_freq(UART_CLK_FREQ),
+    .baud(UART_DISPLAY_BAUD),
+    .FRACTIONAL_TICK(1)
+  ) per_uart_display (
+    .clk(clk),
+    .rst(!cpu_resetn),
+    .d_in(mem_wdata),
+    .cs(cs[1]),
+    .addr(mem_addr[4:0]),
+    .rd(rd),
+    .wr(wr),
+    .d_out(uart_display_dout),
+    .uart_tx(DISPLAY_TXD),
+    .uart_rx(1'b1),
+    .ledout()
+);
 
   peripheral_nes #(
       .CLK_FREQ(UART_CLK_FREQ)
@@ -270,6 +296,7 @@ module SOC #(
       .oe(NOE)
   );
 
+
   // ============== Decodificador de direcciones ==============
   always @* begin
     if (flash_sel) cs = 11'b00000000000;
@@ -281,6 +308,7 @@ module SOC #(
         16'h0046: cs = 11'b00001000000; // I2S         (cs[6])
         16'h0047: cs = 11'b00100000000; // HUB75       (cs[8])
         16'h0048: cs = 11'b00000010000; // PS2 teclado (cs[4])
+        16'h0041: cs = 11'b00000000010; // UART pantallas (cs[1])
         16'h0049: cs=  11'b01000000000; // NES         (cs[9])
         16'h004A: cs = 11'b10000000000; // MAX7219 (cs[10])
         default:  cs = 11'b00000000001; // RAM         (cs[0])
@@ -297,6 +325,7 @@ module SOC #(
       11'b00010000000: mem_rdata = mouse_dout;  // PS/2 mouse (reservado -> 0)
       11'b00000010000: mem_rdata = ps2_dout;    // PS2 teclado
       11'b01000000000: mem_rdata = nes_dout;    // NES
+      11'b00000000010: mem_rdata = uart_display_dout;
       11'b10000000000: mem_rdata = max7219_dout;
       default:       mem_rdata = RAM_rdata;
     endcase
