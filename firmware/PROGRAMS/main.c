@@ -45,6 +45,8 @@ uint8_t dirty = 1;
 static volatile uint8_t key_queue[QSIZE];
 static volatile uint8_t q_head = 0;
 static volatile uint8_t q_tail = 0;
+static volatile uint8_t nes_controller_state = 0;
+static volatile uint8_t ps2_controller_state = 0;
 
 static const uint8_t bit_to_key[BTN_COUNT] = {
     BTN_A, BTN_B, 0, BTN_START, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_RIGHT};
@@ -90,9 +92,13 @@ void __attribute__((interrupt)) isr(void) {
   static uint8_t prev_ps2 = 0;
 
   uint8_t nes = (uint8_t)(*(volatile uint32_t *)NES_DATA & 0xFF);
+  if (nes != prev_nes)
+    nes_controller_state = nes;
   enqueue_rising(nes, &prev_nes);
 
   uint8_t ps2 = (uint8_t)(*(volatile uint32_t *)PS2_DATA & 0xFF);
+  if (ps2 != prev_ps2)
+    ps2_controller_state = ps2;
   enqueue_held(ps2, &prev_ps2);
 }
 
@@ -277,6 +283,10 @@ static void handle_time(void) {
     return;
   next_ms = now + (gameIndex == TETRIS ? TETRIS_TICK_MS : GAME_TICK_MS);
 
+  if (gameIndex == PONG && selectedMode != SINGLE) {
+    pong_set_controller_state(nes_controller_state, ps2_controller_state);
+  }
+
   dirty = 1;
   apply_game_status(games[gameIndex].tick());
 }
@@ -355,23 +365,21 @@ void render(void) {
 }
 
 int main(void) {
-  i2c_init(12000000u);
+  // i2c_init(12000000u);
   asm volatile("csrw mtvec, %0" ::"r"(isr));
   asm volatile("csrsi mstatus, 8");
 
   clearLayers();
-  test_max7219();
+  // test_max7219();
   render();
-  pantallas_evento(PANT_COPA);
+  // pantallas_evento(PANT_COPA);
 
   for (;;) {
     printf("ksufbaeioubgfaerpigu");
     int key = key_pop();
-    if (key) {
+    if (key)
       handle_key(key);
-    } else {
-      handle_time();
-    }
+    handle_time();
     render();
     pantallas_tick();
   }
