@@ -16,6 +16,10 @@ IO_PORT "TXD" IO_TYPE=LVCMOS33;
 IO_LOC "RXD" 18;
 IO_PORT "RXD" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
+// ---- UART pantalla ----
+IO_LOC "DISPLAY_TXD" 79;
+IO_PORT "DISPLAY_TXD" IO_TYPE=LVCMOS33;
+
 // ---- Flash SPI rxtx (arranque; jumpers) ----
 IO_LOC "spi_cs_n" 25;
 IO_PORT "spi_cs_n" IO_TYPE=LVCMOS33;

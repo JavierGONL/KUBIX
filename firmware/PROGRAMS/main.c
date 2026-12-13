@@ -8,6 +8,7 @@
 #include "games/snake.c"
 #include "games/snake.h"
 #include "games/tetris.c"
+#include "include/M5STACK.c"
 #include "include/hub75.h"
 #include "test/test_max7219.h"
 #include "tetris_assets.h"
@@ -361,6 +362,7 @@ int main(void) {
   clearLayers();
   test_max7219();
   render();
+  pantallas_evento(PANT_COPA);
 
   for (;;) {
     printf("ksufbaeioubgfaerpigu");
@@ -371,5 +373,6 @@ int main(void) {
       handle_time();
     }
     render();
+    pantallas_tick();
   }
 }
