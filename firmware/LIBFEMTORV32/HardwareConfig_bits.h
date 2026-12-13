@@ -2,7 +2,8 @@
 /* Decoder address scheme - each device gets 64KB aligned base address */
 
 // Device base addresses (matching RTL SOC.v mem_addr[31:16] decoder)
-#define UART_BASE     0x00400000
+#define UART_BASE     0x0040000
+#define UART_SCREEN   0x00410000
 #define I2S_BASE      0x00460000
 #define HUB75_BASE    0x00470000
 #define I2C_BASE      0x00450000
@@ -50,6 +51,8 @@
 // Full register addresses (base + offset)
 #define UART_DATA      (UART_BASE + UART_DATA_OFFSET)
 #define UART_CTRL      (UART_BASE + UART_CTRL_OFFSET)
+#define UART_SCREEN_DATA (UART_SCREEN + UART_DATA_OFFSET)
+#define UART_SCREEN_CTRL (UART_SCREEN + UART_CTRL_OFFSET)
 #define HUB75_CTRL     (HUB75_BASE + 0x00)
 #define PS2_CTRL       (PS2_BASE + 0x00)
 #define PS2_DATA       (PS2_BASE + PS2_DATA_OFFSET)
