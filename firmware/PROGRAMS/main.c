@@ -9,17 +9,25 @@
 #include "games/snake.h"
 #include "games/tetris.c"
 #include "include/hub75.h"
-#include "test/test_max7219.h"
+#include "nes_minicom.h"
 #include "tetris_assets.h"
 #include <stdint.h>
 
 #include "include/i2_eeprom.h"
+
+#ifndef NES_DATA
+#define NES_DATA 0x00490010u
+#endif
 
 #define GAMES_COUNT 6
 #define BTN_COUNT 8
 #define QSIZE 16
 #define GAME_TICK_MS 20
 #define TETRIS_TICK_MS 20
+
+#define NES_REPEAT_DELAY 30   /* ~500 ms hasta la 1a repeticion */
+#define NES_REPEAT_RATE   6   /* ~100 ms entre repeticiones     */
+
 
 int bg_menu = 0;
 static uint8_t game_inited = 0;
@@ -70,6 +78,28 @@ static void enqueue_rising(uint8_t cur, uint8_t *prev) {
   }
 }
 
+static void enqueue_nes(uint8_t cur, uint8_t *prev, uint16_t *hold) {
+  uint8_t rising = cur & ~*prev;
+  uint8_t out = 0;
+
+  if (rising) {
+    *hold = 0;
+    out = rising;
+  } else if (cur) {
+    if (++*hold >= NES_REPEAT_DELAY) {
+      out = cur;
+      *hold = NES_REPEAT_DELAY - NES_REPEAT_RATE;
+    }
+  } else {
+    *hold = 0;
+  }
+  *prev = cur;
+
+  for (int i = 0; i < BTN_COUNT; i++)
+    if ((out & (1u << i)) && bit_to_key[i])
+      key_push(bit_to_key[i]);
+}
+
 // Encola todas las teclas presentes en cada aviso (no solo el flanco). Para el
 // PS/2: el core avisa al presionar y luego repite periodicamente (cada
 // REPEAT_CYCLES) mientras se mantiene pulsado -> auto-repeat por hardware. El
@@ -86,10 +116,12 @@ static void enqueue_held(uint8_t cur, uint8_t *prev) {
 
 void __attribute__((interrupt)) isr(void) {
   static uint8_t prev_nes = 0;
+  static uint16_t hold_nes = 0;
   static uint8_t prev_ps2 = 0;
 
+
   uint8_t nes = (uint8_t)(*(volatile uint32_t *)NES_DATA & 0xFF);
-  enqueue_rising(nes, &prev_nes);
+  enqueue_nes(nes, &prev_nes, &hold_nes);
 
   uint8_t ps2 = (uint8_t)(*(volatile uint32_t *)PS2_DATA & 0xFF);
   enqueue_held(ps2, &prev_ps2);
@@ -361,9 +393,9 @@ int main(void) {
   clearLayers();
   test_max7219();
   render();
-
+  nes_dbg_init();
   for (;;) {
-    printf("ksufbaeioubgfaerpigu");
+    nes_dbg_poll();
     int key = key_pop();
     if (key) {
       handle_key(key);

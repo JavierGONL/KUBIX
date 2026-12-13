@@ -1,7 +1,11 @@
 `timescale 1ns / 1ps
 module SOC #(
     parameter UART_CLK_FREQ = 27000000,
+`ifdef ICE_BREAKER
     parameter UART_BAUD     = 57600
+`else
+    parameter UART_BAUD     = 115200
+`endif
 ) (
     input             clk,
     input             resetn,
