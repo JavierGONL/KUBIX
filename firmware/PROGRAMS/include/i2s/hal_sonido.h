@@ -34,7 +34,7 @@
 /* Frecuencia de muestreo real [Hz] (solo informativa / para calcular duraciones). */
 #define SONIDO_FS     (FCIA_FPGA / (32u * DIV_SONIDO))
 
-void sonido_iniciar(void);                             /* programa DIV y arranca el I2S */
+int sonido_iniciar(void);                              /* 0 si programa DIV y arranca el I2S */
 void sonido_reproducir(const uint8_t *muestras, uint32_t n); /* dispara un sonido (reemplaza) */
 void sonido_parar(void);                               /* corta el sonido actual */
 int  sonido_sonando(void);                             /* 1 si hay algo sonando */
