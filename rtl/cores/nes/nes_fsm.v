@@ -5,8 +5,8 @@
 //
 //   RESET    -> START
 //   START    --[start_read=1]--> LATCH         (espera con start_read=0)
-//   LATCH    --[time_done_latch=1]--> CLK_LOW  (2*HALF_US)
-//   CLK_LOW  --[time_done_clk=1]--> READ       (HALF_US)
+//   LATCH    --[time_done_latch=1]--> CLK_LOW  (12 us)
+//   CLK_LOW  --[time_done_clk=1]--> READ       (6 us)
 //   READ     --[bits_done=0]--> CLK_HIGH       (1 ciclo: shift_en y cnt_en)
 //   CLK_HIGH --[time_done_clk=1]--> READY      si bits_done=1 (8 bits leidos)
 //                               --> CLK_LOW    si bits_done=0 (faltan bits)

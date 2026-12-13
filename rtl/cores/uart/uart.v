@@ -21,25 +21,25 @@ module uart #(
 	output reg         tx_busy
 );
 
-localparam [31:0] baud16 = baud*16;
+parameter divisor = freq_hz/baud/16;
 
 //-----------------------------------------------------------------
 // enable16 generator
 //-----------------------------------------------------------------
-// Acumulador fraccional: promedia exactamente 16*baud pulsos por segundo. Un
-// divisor entero truncado daria 4.6 % de error a 115200 con 27 MHz.
-reg [31:0] enable16_acc;
-wire [31:0] enable16_next = enable16_acc + baud16;
+reg [15:0] enable16_counter;
 
 wire    enable16;
-assign  enable16 = (enable16_next >= freq_hz);
+assign  enable16 = (enable16_counter == 0);
 
 always @(posedge clk)
 begin
 	if (reset) begin
-		enable16_acc <= 0;
+		enable16_counter <= divisor-1;
 	end else begin
-		enable16_acc <= enable16 ? enable16_next - freq_hz : enable16_next;
+		enable16_counter <= enable16_counter - 1;
+		if (enable16_counter == 0) begin
+			enable16_counter <= divisor-1;
+		end
 	end
 end
 
