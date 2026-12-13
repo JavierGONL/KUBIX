@@ -77,6 +77,11 @@ COMM_OBJS += $(addprefix cores/i2s/,$(I2S_OBJS))
 $(MOUSE_GENERATED_RTL): $(MOUSE_CORE_SOURCES) $(MOUSE_DIR)/peripheral_ps2_mouse.v $(MOUSE_DIR)/prepare_soc_sources.py
 	python3 $(MOUSE_DIR)/prepare_soc_sources.py $@
 
+# ---- MAX7219 ---------------------------------------------------------------
+MAX7219_DIR = cores/max7219
+MAX7219_OBJS = TX_SPI.v SECUENCIADOR.v BIT_TICK_GEN.v peripheral_max7219.v
+COMM_OBJS += $(addprefix $(MAX7219_DIR)/,$(MAX7219_OBJS))
+
 OBJS += $(COMM_OBJS)
 
 FLASH_OBJS  = $(COMM_OBJS)

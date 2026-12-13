@@ -5,7 +5,7 @@
 #define UART_BASE     0x00400000
 #define I2S_BASE      0x00460000
 #define HUB75_BASE    0x00470000
-#define I2C_BASE      0x00460000
+#define I2C_BASE      0x00450000
 #define PS2_BASE      0x00480000
 #define NES_BASE      0x00490000
 #define PS2_MOUSE_BASE 0x00440000

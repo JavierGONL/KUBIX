@@ -47,7 +47,12 @@ module SOC #(
     // I2S audio (MAX98357A)
     output       i2s_bclk,
     output       i2s_lrclk,
-    output       i2s_sd
+    output       i2s_sd,
+
+    // MAX7219 auxiliary LED matrix
+    output       MAX7219_DIN,
+    output       MAX7219_CLK,
+    output       MAX7219_CS
 );
 
   wire [31:0] mem_addr;
@@ -55,7 +60,7 @@ module SOC #(
   wire        mem_rstrb;
   wire [31:0] mem_wdata;
   wire [ 3:0] mem_wmask;
-  reg  [ 9:0] cs;
+  reg  [10:0] cs;
   wire        wr = |mem_wmask;
   wire        rd = mem_rstrb;
   wire [31:0] nes_dout;
@@ -197,6 +202,26 @@ module SOC #(
   // mas adelante. El periferico no esta instanciado todavia; se devuelve 0.
   wire [31:0] mouse_dout = 32'b0;
 
+  // MAX7219 auxiliary LED matrix (0x004A0000)
+  wire [31:0] max7219_dout;
+
+  peripheral_max7219 #(
+      .TICK_CYCLES(10)
+  ) max7219 (
+      .clk(clk),
+      .reset(!cpu_resetn),
+      .d_in(mem_wdata),
+      .cs(cs[10]),
+      .addr(mem_addr[4:0]),
+      // STATUS must remain valid during CPU load completion.
+      .rd(1'b1),
+      .wr(&mem_wmask),
+      .d_out(max7219_dout),
+      .SDOUT(MAX7219_DIN),
+      .SCLK(MAX7219_CLK),
+      .CS(MAX7219_CS)
+  );
+
   wire [31:0] RAM_rdata;
   wire [14:0] ram_word_address = mem_addr[16:2];
 
@@ -251,17 +276,18 @@ module SOC #(
 
   // ============== Decodificador de direcciones ==============
   always @* begin
-    if (flash_sel) cs = 10'b0000000000;
+    if (flash_sel) cs = 11'b00000000000;
     else
       case (mem_addr[31:16])
-        16'h0040: cs = 10'b0000100000; // UART        (cs[5])
-        16'h0044: cs = 10'b0010000000; // PS/2 mouse  (cs[7]) RESERVADO
-        16'h0045: cs = 10'b0000001000; // I2C         (cs[3])
-        16'h0046: cs = 10'b0001000000; // I2S         (cs[6])
-        16'h0047: cs = 10'b0100000000; // HUB75       (cs[8])
-        16'h0048: cs = 10'b0000010000; // PS2 teclado (cs[4])
-        16'h0049: cs=  10'b1000000000; // NES         (cs[9])
-        default:  cs = 10'b0000000001; // RAM         (cs[0])
+        16'h0040: cs = 11'b00000100000; // UART        (cs[5])
+        16'h0044: cs = 11'b00010000000; // PS/2 mouse  (cs[7]) RESERVADO
+        16'h0045: cs = 11'b00000001000; // I2C         (cs[3])
+        16'h0046: cs = 11'b00001000000; // I2S         (cs[6])
+        16'h0047: cs = 11'b00100000000; // HUB75       (cs[8])
+        16'h0048: cs = 11'b00000010000; // PS2 teclado (cs[4])
+        16'h0049: cs=  11'b01000000000; // NES         (cs[9])
+        16'h004A: cs = 11'b10000000000; // MAX7219 (cs[10])
+        default:  cs = 11'b00000000001; // RAM         (cs[0])
       endcase
   end
 
@@ -269,12 +295,13 @@ module SOC #(
   always @* begin
   if (flash_sel) mem_rdata = flash_rdata;
   else case (cs)
-      10'b0000100000: mem_rdata = uart_dout;   // UART
-      10'b0000001000: mem_rdata = i2c_dout;    // I2C
-      10'b0001000000: mem_rdata = i2s_dout;    // I2S
-      10'b0010000000: mem_rdata = mouse_dout;  // PS/2 mouse (reservado -> 0)
-      10'b0000010000: mem_rdata = ps2_dout;    // PS2 teclado
-      10'b1000000000: mem_rdata = nes_dout;    // NES
+      11'b00000100000: mem_rdata = uart_dout;   // UART
+      11'b00000001000: mem_rdata = i2c_dout;    // I2C
+      11'b00001000000: mem_rdata = i2s_dout;    // I2S
+      11'b00010000000: mem_rdata = mouse_dout;  // PS/2 mouse (reservado -> 0)
+      11'b00000010000: mem_rdata = ps2_dout;    // PS2 teclado
+      11'b01000000000: mem_rdata = nes_dout;    // NES
+      11'b10000000000: mem_rdata = max7219_dout;
       default:       mem_rdata = RAM_rdata;
     endcase
   end
